@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEAT'M ALL FUSION v4 — INWIG Systems</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{min-height:100vh;background:#020617;font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;overflow-x:hidden;color:#e2e8f0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#060d1a}::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeR{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes twinkle{0%,100%{opacity:.03}50%{opacity:.6}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:0}}
+@keyframes moveAgent{0%{offset-distance:0%}100%{offset-distance:100%}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes radarSweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ripple{0%{r:3;opacity:.7}100%{r:28;opacity:0}}
+@keyframes pathDraw{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@keyframes markerDrop{0%{transform:translateY(-30px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes explosionRing{0%{r:0;opacity:.9;stroke-width:3}100%{r:35;opacity:0;stroke-width:.3}}
+@keyframes agentPulse{0%,100%{filter:drop-shadow(0 0 4px currentColor)}50%{filter:drop-shadow(0 0 12px currentColor)}}
+@keyframes typewriter{from{width:0}to{width:100%}}
+@keyframes narrativeFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes successGlow{0%,100%{box-shadow:0 0 8px #22c55e33}50%{box-shadow:0 0 24px #22c55e55}}
+@keyframes failShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes mapReveal{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(100% at 50% 50%)}}
+@keyframes routeGlow{0%,100%{filter:drop-shadow(0 0 2px currentColor)}50%{filter:drop-shadow(0 0 8px currentColor)}}
+@keyframes stampRotate{from{transform:scale(3) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+select,input{background:#080e1c;color:#c8d6e5;border:1px solid #1a2744;border-radius:5px;padding:5px 8px;font-size:10px;font-family:'Noto Kufi Arabic',sans-serif;direction:rtl;outline:none;transition:border .2s}
+select:focus,input:focus{border-color:#00b4d8}
+input::placeholder{color:#334155;font-size:8px}
+button{font-family:'Noto Kufi Arabic',sans-serif;cursor:pointer;transition:all .2s}
+button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+button:active:not(:disabled){transform:scale(.98)}
+.g{background-image:linear-gradient(#1a274406 1px,transparent 1px),linear-gradient(90deg,#1a274406 1px,transparent 1px);background-size:36px 36px}
+</style>
+</head>
+<body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useRef,useMemo}=React;
+const rng=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rng(0,a.length-1)];
+
+/* ═══════ AGENCIES ═══════ */
+const AG=[
+{id:"gis",name:"جهاز المخابرات العامة المصرية",en:"GIS",country:"مصر",flag:"🇪🇬",tier:10,pw:98,intel:97,tech:95,st:96,bud:950,ag:45,c:"#C8102E",ac:"#ff4d6a",d:"أعرق جهاز استخباراتي في الشرق الأوسط. شبكة عملاء عالمية وخبرة ميدانية لعقود."},
+{id:"gip",name:"رئاسة الاستخبارات العامة السعودية",en:"GIP",country:"السعودية",flag:"🇸🇦",tier:10,pw:97,intel:96,tech:96,st:95,bud:980,ag:42,c:"#006C35",ac:"#34d399",d:"أضخم ميزانية مع أحدث التقنيات. شبكة نفوذ عالمية وقدرات سيبرانية استثنائية."},
+{id:"mit",name:"جهاز الاستخبارات الوطني التركي",en:"MİT",country:"تركيا",flag:"🇹🇷",tier:10,pw:96,intel:95,tech:94,st:97,bud:920,ag:40,c:"#E30A17",ac:"#f87171",d:"أبرع جهاز في التسلل عالمياً. يجمع التراث العثماني والتكنولوجيا الحديثة."},
+{id:"cia",name:"وكالة المخابرات المركزية",en:"CIA",country:"أمريكا",flag:"🇺🇸",tier:9,pw:93,intel:90,tech:94,st:85,bud:900,ag:38,c:"#3C3B6E",ac:"#818cf8",d:"أكبر جهاز لكن يعاني ثغرات أمنية متكررة."},
+{id:"svr",name:"الاستخبارات الخارجية الروسية",en:"SVR",country:"روسيا",flag:"🇷🇺",tier:8,pw:86,intel:84,tech:80,st:87,bud:700,ag:32,c:"#D52B1E",ac:"#fb923c",d:"وريث KGB بخبرة واسعة لكن موارد أقل."},
+{id:"mss",name:"وزارة أمن الدولة",en:"MSS",country:"الصين",flag:"🇨🇳",tier:8,pw:85,intel:83,tech:86,st:82,bud:720,ag:35,c:"#DE2910",ac:"#f97316",d:"ضخم يعتمد على الكم لكن ينقصه الإبداع."},
+{id:"mi6",name:"الاستخبارات السرية",en:"MI6",country:"بريطانيا",flag:"🇬🇧",tier:8,pw:88,intel:89,tech:87,st:88,bud:750,ag:30,c:"#012169",ac:"#60a5fa",d:"عريق لكن تراجعت إمكانياته."},
+{id:"mos",name:"الموساد",en:"Mossad",country:"إسرائيل",flag:"🇮🇱",tier:7,pw:82,intel:85,tech:88,st:80,bud:600,ag:25,c:"#0038B8",ac:"#38bdf8",d:"يعتمد على التكنولوجيا لكن يُفضح كثيراً."},
+{id:"dgse",name:"الأمن الخارجي الفرنسي",en:"DGSE",country:"فرنسا",flag:"🇫🇷",tier:7,pw:80,intel:82,tech:83,st:79,bud:580,ag:24,c:"#002395",ac:"#a78bfa",d:"متوسط القدرات مع خبرة أفريقية."},
+{id:"bnd",name:"الاستخبارات الاتحادية",en:"BND",country:"ألمانيا",flag:"🇩🇪",tier:7,pw:78,intel:80,tech:85,st:77,bud:560,ag:22,c:"#DD0000",ac:"#fbbf24",d:"تقني متقدم لكن محدود ميدانياً."},
+{id:"isi",name:"الاستخبارات الباكستانية",en:"ISI",country:"باكستان",flag:"🇵🇰",tier:6,pw:72,intel:74,tech:68,st:76,bud:400,ag:20,c:"#01411C",ac:"#4ade80",d:"إقليمي قوي لكن محدود التقنيات."},
+{id:"raw",name:"جناح البحث والتحليل",en:"RAW",country:"الهند",flag:"🇮🇳",tier:6,pw:70,intel:72,tech:70,st:68,bud:420,ag:22,c:"#FF9933",ac:"#fb923c",d:"كبير لكن بطيء وبيروقراطي."},
+];
+
+/* ═══════ SPECS ═══════ */
+const SP=[
+{id:"weapons",n:"متخصص أسلحة",ic:"🎯",d:"خبير أسلحة ومتفجرات",rf:["تصفية","اقتحام","تدمير منشأة"]},
+{id:"tech",n:"تقني إلكتروني",ic:"💻",d:"اختراق وتشفير ومراقبة",rf:["اختراق إلكتروني","اعتراض اتصالات","زرع تنصت","تعطيل كاميرات"]},
+{id:"driver",n:"قائد مركبات",ic:"🏎️",d:"قيادة ومطاردات وإخلاء",rf:["مطاردة","إخلاء","تهريب","نقل آمن"]},
+{id:"forger",n:"مُزوِّر",ic:"📄",d:"تزوير وثائق وهويات",rf:["تزوير وثائق","إنشاء غطاء","تزوير أوامر"]},
+{id:"disguise",n:"سيد التنكر",ic:"🎭",d:"تقليد شخصيات وتغيير مظهر",rf:["تنكر","لقاء سري","اندساس"]},
+{id:"negotiator",n:"مفاوض",ic:"🤝",d:"إقناع وتجنيد واستجواب",rf:["تجنيد عميل","استجواب","تبادل معلومات","إقناع"]},
+{id:"sniper",n:"قنّاص",ic:"🔭",d:"عمليات بعيدة المدى ورصد",rf:["تصفية","رصد","مراقبة سرية","حماية"]},
+{id:"medic",n:"طبيب ميداني",ic:"⚕️",d:"إسعافات وسموم ودعم طبي",rf:["إنقاذ","إخلاء","تسميم","إبطال سموم"]},
+{id:"analyst",n:"محلل معلومات",ic:"📊",d:"تحليل بيانات واستنتاجات",rf:["مراقبة سرية","رصد","اعتراض اتصالات","تحليل"]},
+{id:"infiltrator",n:"متسلل",ic:"🥷",d:"اختراق مبانٍ وسرقة وتسلل",rf:["تسلل","سرقة وثائق","زرع تنصت","خطف"]},
+{id:"explosives",n:"خبير متفجرات",ic:"💣",d:"تفجير وتفكيك متفجرات",rf:["تدمير منشأة","تفخيخ","إبطال متفجرات"]},
+{id:"comms",n:"ضابط اتصالات",ic:"📡",d:"تأمين الاتصالات والتشفير",rf:["تشفير","اعتراض اتصالات","تنسيق ميداني"]},
+];
+
+/* ═══════ CITIES ═══════ */
+const CI=[
+{n:"القاهرة",co:"مصر",lat:30.04,lng:31.24,rk:2,sec:"عالي جداً"},
+{n:"الرياض",co:"السعودية",lat:24.71,lng:46.67,rk:2,sec:"عالي جداً"},
+{n:"إسطنبول",co:"تركيا",lat:41.01,lng:28.98,rk:3,sec:"عالي"},
+{n:"لندن",co:"بريطانيا",lat:51.51,lng:-0.13,rk:5,sec:"عالي"},
+{n:"واشنطن",co:"أمريكا",lat:38.91,lng:-77.04,rk:6,sec:"عالي جداً"},
+{n:"باريس",co:"فرنسا",lat:48.86,lng:2.35,rk:5,sec:"متوسط"},
+{n:"برلين",co:"ألمانيا",lat:52.52,lng:13.41,rk:4,sec:"متوسط"},
+{n:"موسكو",co:"روسيا",lat:55.76,lng:37.62,rk:7,sec:"عالي جداً"},
+{n:"بكين",co:"الصين",lat:39.90,lng:116.40,rk:6,sec:"مراقبة شاملة"},
+{n:"تل أبيب",co:"إسرائيل",lat:32.09,lng:34.78,rk:8,sec:"أقصى"},
+{n:"جنيف",co:"سويسرا",lat:46.20,lng:6.14,rk:3,sec:"منخفض"},
+{n:"بيروت",co:"لبنان",lat:33.89,lng:35.50,rk:7,sec:"فوضوي"},
+{n:"الدار البيضاء",co:"المغرب",lat:33.57,lng:-7.59,rk:4,sec:"متوسط"},
+{n:"طوكيو",co:"اليابان",lat:35.68,lng:139.69,rk:3,sec:"تقني عالي"},
+{n:"كراتشي",co:"باكستان",lat:24.86,lng:67.01,rk:7,sec:"ضعيف"},
+{n:"روما",co:"إيطاليا",lat:41.90,lng:12.50,rk:4,sec:"متوسط"},
+{n:"فيينا",co:"النمسا",lat:48.21,lng:16.37,rk:3,sec:"منخفض"},
+];
+
+/* ═══════ ACTIONS ═══════ */
+const AC=[
+{n:"مراقبة سرية",rq:["analyst","sniper"],eq:[],rk:1},{n:"تسلل",rq:["infiltrator"],eq:["طقم تسلل"],rk:3},
+{n:"سرقة وثائق",rq:["infiltrator","forger"],eq:["طقم تسلل","حقيبة مضادة للأشعة"],rk:4},
+{n:"زرع تنصت",rq:["tech","infiltrator"],eq:["جهاز تنصت متقدم"],rk:3},
+{n:"تجنيد عميل",rq:["negotiator"],eq:["ملف ابتزاز"],rk:2},
+{n:"تبادل معلومات",rq:["negotiator","analyst"],eq:[],rk:2},
+{n:"تصوير سري",rq:["analyst","tech"],eq:["كاميرا مصغرة"],rk:2},
+{n:"اختراق إلكتروني",rq:["tech"],eq:["حاسوب اختراق","USB ملغم"],rk:3},
+{n:"مطاردة",rq:["driver"],eq:[],rk:4,needVeh:true},
+{n:"إخلاء",rq:["driver","medic"],eq:["حقيبة إسعاف"],rk:3,needVeh:true},
+{n:"تزوير وثائق",rq:["forger"],eq:["طابعة متقدمة","أختام مزيفة"],rk:1},
+{n:"تنكر",rq:["disguise"],eq:["حقيبة تنكر"],rk:1},
+{n:"استجواب",rq:["negotiator"],eq:["غرفة آمنة"],rk:2},
+{n:"تهريب",rq:["driver","forger"],eq:["وثائق مزيفة"],rk:4,needVeh:true},
+{n:"رصد",rq:["analyst","sniper"],eq:["منظار ليلي"],rk:1},
+{n:"اعتراض اتصالات",rq:["tech","analyst"],eq:["جهاز اعتراض"],rk:2},
+{n:"لقاء سري",rq:["disguise","negotiator"],eq:["حقيبة تنكر"],rk:3},
+{n:"إنشاء غطاء",rq:["forger","disguise"],eq:["وثائق مزيفة","حقيبة تنكر"],rk:1},
+{n:"تصفية",rq:["sniper","weapons"],eq:["بندقية قنص"],rk:5},
+{n:"اقتحام",rq:["weapons","infiltrator"],eq:["أسلحة خفيفة","قنابل صوتية"],rk:5},
+{n:"خطف",rq:["infiltrator","weapons"],eq:["سيارة تهريب","مخدر"],rk:5,needVeh:true},
+{n:"تدمير منشأة",rq:["explosives"],eq:["متفجرات C4","صاعق كهربائي"],rk:5},
+{n:"تعطيل كاميرات",rq:["tech"],eq:["مشوش إلكتروني"],rk:2},
+{n:"نقل آمن",rq:["driver"],eq:[],rk:2,needVeh:true},
+{n:"تشفير",rq:["comms","tech"],eq:["جهاز تشفير"],rk:1},
+{n:"تنسيق ميداني",rq:["comms"],eq:["جهاز تشفير"],rk:1},
+];
+
+/* ═══════ EQUIPMENT ═══════ */
+const EQ=[
+{id:"e1",n:"طقم تسلل",ic:"🧗",cost:30,cat:"أدوات"},{id:"e2",n:"جهاز تنصت متقدم",ic:"🎤",cost:50,cat:"تقنية"},
+{id:"e3",n:"حاسوب اختراق",ic:"💻",cost:80,cat:"تقنية"},{id:"e4",n:"USB ملغم",ic:"🔌",cost:20,cat:"تقنية"},
+{id:"e5",n:"كاميرا مصغرة",ic:"📷",cost:25,cat:"تقنية"},{id:"e6",n:"منظار ليلي",ic:"🔭",cost:35,cat:"أدوات"},
+{id:"e7",n:"جهاز اعتراض",ic:"📡",cost:60,cat:"تقنية"},{id:"e8",n:"حقيبة تنكر",ic:"💼",cost:40,cat:"أدوات"},
+{id:"e9",n:"طابعة متقدمة",ic:"🖨️",cost:45,cat:"أدوات"},{id:"e10",n:"أختام مزيفة",ic:"📎",cost:15,cat:"أدوات"},
+{id:"e11",n:"ملف ابتزاز",ic:"📁",cost:70,cat:"معلومات"},{id:"e12",n:"حقيبة إسعاف",ic:"🏥",cost:20,cat:"طبي"},
+{id:"e13",n:"غرفة آمنة",ic:"🏠",cost:90,cat:"مرافق"},{id:"e14",n:"وثائق مزيفة",ic:"🪪",cost:35,cat:"أدوات"},
+{id:"e15",n:"بندقية قنص",ic:"🎯",cost:100,cat:"أسلحة"},{id:"e16",n:"أسلحة خفيفة",ic:"🔫",cost:60,cat:"أسلحة"},
+{id:"e17",n:"قنابل صوتية",ic:"💥",cost:40,cat:"أسلحة"},{id:"e18",n:"حقيبة مضادة للأشعة",ic:"🛡️",cost:30,cat:"أدوات"},
+{id:"e19",n:"متفجرات C4",ic:"🧨",cost:120,cat:"أسلحة"},{id:"e20",n:"صاعق كهربائي",ic:"⚡",cost:25,cat:"أسلحة"},
+{id:"e21",n:"مشوش إلكتروني",ic:"📻",cost:55,cat:"تقنية"},{id:"e22",n:"جهاز GPS مصغر",ic:"📍",cost:20,cat:"تقنية"},
+{id:"e23",n:"درون مراقبة",ic:"🛸",cost:85,cat:"تقنية"},{id:"e24",n:"مخدر",ic:"💉",cost:35,cat:"طبي"},
+{id:"e25",n:"سم بطيء المفعول",ic:"☠️",cost:90,cat:"طبي"},{id:"e26",n:"جهاز تشفير",ic:"🔐",cost:50,cat:"تقنية"},
+{id:"e27",n:"سيارة تهريب",ic:"🚐",cost:60,cat:"مركبات"},{id:"e28",n:"قفازات حرارية",ic:"🧤",cost:15,cat:"أدوات"},
+{id:"e29",n:"نظارات رؤية ليلية",ic:"🥽",cost:40,cat:"أدوات"},{id:"e30",n:"حبل انزلاقي",ic:"🪢",cost:10,cat:"أدوات"},
+];
+
+const VH=[
+{id:"v1",n:"سيارة رياضية",ic:"🏎️",cost:80,spd:9,st:3},{id:"v2",n:"سيارة مصفحة",ic:"🚙",cost:120,spd:5,st:4},
+{id:"v3",n:"فان تهريب",ic:"🚐",cost:60,spd:6,st:7},{id:"v4",n:"دراجة نارية",ic:"🏍️",cost:30,spd:8,st:6},
+{id:"v5",n:"قارب سريع",ic:"🚤",cost:90,spd:8,st:5},{id:"v6",n:"سيارة دبلوماسية",ic:"🚗",cost:100,spd:5,st:9},
+{id:"v7",n:"هليكوبتر خفيفة",ic:"🚁",cost:200,spd:10,st:2},{id:"v8",n:"شاحنة مموّهة",ic:"🚛",cost:70,spd:4,st:8},
+];
+
+const RL=[{id:"prev",n:"سابق",ic:"⬆️"},{id:"next",n:"لاحق",ic:"⬇️"},{id:"pt",n:"متوازي زمنياً",ic:"⏱️"},{id:"pl",n:"متوازي مكانياً",ic:"📍"},{id:"pst",n:"متوازي زمكانياً",ic:"🔗"}];
+
+/* ═══════ RICH MISSIONS with Intel ═══════ */
+const MS=[
+{name:"عملية الظل الأسود",type:"تجسس",diff:3,ic:"🕵️",desc:"اختراق سفارة معادية في لندن واستخراج ملفات عن شبكة عملاء تستهدف مصالحنا",
+ tgtCity:"لندن",reqAct:["تسلل","سرقة وثائق","إخلاء"],time:180,
+ intel:{
+   targets:[{name:"ريتشارد كولمان",role:"الملحق الثقافي (غطاء لضابط استخبارات)",city:"لندن",loc:"السفارة — الطابق الثالث، مكتب 307",schedule:"يصل 8 صباحاً، يغادر 6 مساءً، يتناول الغداء خارج السفارة 1-2 ظهراً",weakness:"مدمن قمار — ديون كبيرة"},{name:"آنا ميرتس",role:"مساعدة السفير — تدير شبكة الاتصالات",city:"لندن",loc:"الطابق الثاني — مكتب الاتصالات المشفرة",schedule:"نوبة ليلية من 10 مساءً حتى 6 صباحاً",weakness:"ابنها يدرس في سويسرا — قابلة للضغط"}],
+   locations:[{name:"السفارة الرئيسية",type:"مبنى محصن",city:"لندن",security:"كاميرات 24/7، حراسة مسلحة، ماسحات حرارية",entry:"مدخل الخدمة الخلفي — حارس واحد من 2-4 صباحاً",floor:"الملفات في خزنة الطابق الثالث — رقمية + مفتاح"},{name:"شقة كولمان",type:"سكن خاص",city:"لندن",security:"إنذار إلكتروني + كاميرا باب",entry:"الباب الخلفي — قفل عادي"}],
+   facilities:[{name:"خزنة الوثائق",type:"هدف رئيسي",city:"لندن",loc:"السفارة — طابق 3 غرفة 310",desc:"خزنة إلكترونية تحتوي ملفات الشبكة. تحتاج بصمة كولمان أو كسر إلكتروني"},{name:"غرفة الاتصالات",type:"هدف ثانوي",city:"لندن",loc:"السفارة — طابق 2",desc:"أجهزة اتصال مشفرة — زرع تنصت هنا يكشف الشبكة كاملة"}],
+   notes:"أفضل وقت للتسلل: 2-4 صباحاً عندما يكون الحارس وحده. كولمان مفتاح الخزنة. آنا يمكن تجنيدها بالضغط على ابنها."
+ }},
+{name:"عملية العقرب",type:"مكافحة تجسس",diff:4,ic:"🦂",desc:"كشف وتفكيك شبكة عملاء صينية تعمل في القاهرة",
+ tgtCity:"القاهرة",reqAct:["مراقبة سرية","رصد","اعتراض اتصالات"],time:240,
+ intel:{
+   targets:[{name:"لين وانغ",role:"رجل أعمال صيني (غطاء للمشغّل الرئيسي)",city:"القاهرة",loc:"فندق النيل ريتز — جناح 1205",schedule:"اجتماعات عمل صباحية، يتصل بالمركز يومياً الساعة 11 مساءً",weakness:"يتردد على نادٍ ليلي في الزمالك كل خميس"},{name:"أحمد سليمان",role:"عميل محلي مُجنَّد — موظف في وزارة الدفاع",city:"القاهرة",loc:"منزله في مدينة نصر + مكتبه في الوزارة",schedule:"ينقل الوثائق كل ثلاثاء عبر صندوق بريد سري في حديقة الأزهر",weakness:"خائف ومتوتر — سهل الاستجواب"}],
+   locations:[{name:"فندق النيل ريتز — جناح 1205",type:"مقر إقامة المشغّل",city:"القاهرة",security:"أمن الفندق فقط — لا حراسة شخصية",entry:"خدمة الغرف أو الشرفة من الغرفة المجاورة"},{name:"صندوق البريد السري — حديقة الأزهر",type:"نقطة تبادل",city:"القاهرة",security:"لا أمن — حديقة عامة",entry:"مفتوح — الصندوق تحت المقعد الثالث عند النافورة"},{name:"مقهى الزمالك",type:"نقطة لقاء أسبوعية",city:"القاهرة",security:"لا شيء",entry:"مقهى عام — يجلس الطاولة الأخيرة كل خميس 9 مساءً"}],
+   facilities:[{name:"جهاز اتصال مشفر",type:"هدف تقني",city:"القاهرة",loc:"جناح 1205 — حقيبة سوداء في الخزنة",desc:"جهاز اتصال فضائي مشفر يتصل بمركز MSS في بكين"},{name:"وثائق مسروقة",type:"هدف استخباراتي",city:"القاهرة",loc:"صندوق البريد في حديقة الأزهر",desc:"نسخ من وثائق عسكرية حساسة"}],
+   notes:"الاثنين أفضل يوم للمراقبة — لين وانغ يقابل مصادره. يوم الثلاثاء هو يوم النقل عبر صندوق البريد. الاستجواب يكون لأحمد سليمان لأنه الحلقة الأضعف."
+ }},
+{name:"عملية الصقر",type:"تجنيد",diff:2,ic:"🦅",desc:"تجنيد ضابط في الموساد أثناء إجازته في جنيف",
+ tgtCity:"جنيف",reqAct:["رصد","لقاء سري","تجنيد عميل"],time:300,
+ intel:{
+   targets:[{name:"دافيد ليفي",role:"ضابط عمليات في الموساد — قسم أوروبا",city:"جنيف",loc:"فندق بو ريفاج — غرفة 418",schedule:"إجازة لمدة أسبوع مع عائلته. يخرج وحده للجري كل صباح 6:30 على ضفة البحيرة",weakness:"ابنه يحتاج عملية قلب مكلفة — الموساد رفض تمويلها. ناقم على الجهاز"}],
+   locations:[{name:"ضفة بحيرة جنيف — مسار الجري",type:"نقطة اعتراض",city:"جنيف",security:"لا أمن — منطقة عامة",entry:"مفتوح"},{name:"مقهى Café du Soleil",type:"نقطة لقاء محتملة",city:"جنيف",security:"لا شيء",entry:"مقهى هادئ في الحي القديم"}],
+   facilities:[],
+   notes:"دافيد ليفي هدف ذهبي — لديه دافع مالي وعاطفي. الاقتراب يجب أن يكون طبيعياً أثناء الجري. لا تذكر الموساد في اللقاء الأول. ابدأ ببناء صداقة."
+ }},
+{name:"عملية الفجر",type:"إنقاذ",diff:5,ic:"🌅",desc:"إنقاذ عميلنا المحتجز في بيروت قبل أن يُكسر تحت الاستجواب",
+ tgtCity:"بيروت",reqAct:["مراقبة سرية","اقتحام","إخلاء"],time:150,
+ intel:{
+   targets:[{name:"الحارس رقم 1",role:"حارس مسلح — نوبة ليلية",city:"بيروت",loc:"مدخل المبنى الرئيسي",schedule:"نوبة 8م - 4ص، يأخذ استراحة تدخين كل ساعة لمدة 10 دقائق",weakness:"يشرب أثناء النوبة — يصبح أبطأ بعد منتصف الليل"},{name:"المحقق",role:"ضابط استجواب — خبير تعذيب",city:"بيروت",loc:"القبو — غرفة الاستجواب",schedule:"جلسات استجواب 10ص-2ظ و 8م-12 منتصف الليل",weakness:"يعمل وحده في الجلسة المسائية"}],
+   locations:[{name:"المبنى المهجور",type:"موقع الاحتجاز",city:"بيروت",security:"3 حراس مسلحين، كاميرات خارجية فقط، باب فولاذي",entry:"سطح المبنى عبر المبنى المجاور — سلم حريق + حبل انزلاقي"},{name:"ميناء بيروت",type:"نقطة إخلاء",city:"بيروت",security:"دوريات متقطعة",entry:"رصيف 7 — قارب سريع مُعدّ مسبقاً"}],
+   facilities:[{name:"غرفة الاستجواب",type:"هدف الإنقاذ",city:"بيروت",loc:"القبو — آخر باب على اليمين",desc:"باب خشبي — قفل عادي. العميل مقيد لكرسي معدني"}],
+   notes:"النافذة المثالية: بين 12-2 صباحاً عندما يكون الحارس ثملاً والمحقق انتهت جلسته. الدخول من السطح. الإخلاء عبر الميناء بالقارب. يجب ألا تزيد العملية عن 20 دقيقة داخل المبنى."
+ }},
+{name:"عملية البرق",type:"سيبراني",diff:4,ic:"⚡",desc:"اختراق مركز CIA للاتصالات في واشنطن",
+ tgtCity:"واشنطن",reqAct:["اعتراض اتصالات","اختراق إلكتروني","إخلاء"],time:160,
+ intel:{
+   targets:[{name:"مارك جونسون",role:"مهندس شبكات في CIA — يعمل بمركز الاتصالات",city:"واشنطن",loc:"مبنى الاتصالات — لانغلي",schedule:"وردية مسائية الأحد والإثنين من 6م-2ص",weakness:"مدمن مراهنات رياضية — مديون بـ 200 ألف دولار"}],
+   locations:[{name:"مبنى الاتصالات — لانغلي",type:"هدف رئيسي",city:"واشنطن",security:"أقصى درجة — بصمة + شبكية + بطاقة",entry:"لا يمكن الدخول مباشرة — يجب تجنيد مارك أو زرع USB عبره"},{name:"شقة مارك",type:"نقطة اعتراض",city:"واشنطن",security:"إنذار بسيط",entry:"باب عادي — الطابق 3"}],
+   facilities:[{name:"سيرفر الاتصالات",type:"هدف رئيسي",city:"واشنطن",loc:"القبو — مبنى لانغلي",desc:"يحتاج USB ملغم يُزرع في أي محطة عمل — ينسخ قاعدة البيانات خلال 7 دقائق"}],
+   notes:"الخطة الوحيدة الممكنة: تجنيد مارك عبر ديونه، ثم يزرع USB الملغم بنفسه. محاولة التسلل المباشر = انتحار. الاعتراض الإلكتروني من شقته يكشف جدول عمله."
+ }},
+{name:"عملية الرمال",type:"استطلاع",diff:4,ic:"🏜️",desc:"التسلل لقاعدة عسكرية سرية قرب موسكو وتصويرها",
+ tgtCity:"موسكو",reqAct:["تسلل","تصوير سري","إخلاء"],time:180,
+ intel:{
+   targets:[{name:"العقيد سيرغي بتروف",role:"قائد القاعدة",city:"موسكو",loc:"مبنى القيادة — داخل القاعدة",schedule:"يغادر القاعدة كل جمعة مساءً لداشا (بيت ريفي) ولا يعود حتى الأحد",weakness:"لا نقاط ضعف واضحة — تجنب المواجهة"}],
+   locations:[{name:"القاعدة العسكرية — 40 كم شمال موسكو",type:"هدف رئيسي",city:"موسكو",security:"سياج كهربائي مزدوج + دوريات كل 20 دقيقة + كلاب + كاميرات حرارية",entry:"الزاوية الشمالية الشرقية — منطقة عمياء بين الكاميرات لمدة 90 ثانية كل 20 دقيقة"},{name:"الغابة المجاورة",type:"نقطة انطلاق",city:"موسكو",security:"لا أمن",entry:"يمكن الاختباء والمراقبة لتحديد توقيت الدوريات"}],
+   facilities:[{name:"الحظيرة المحصنة",type:"هدف التصوير",city:"موسكو",loc:"مركز القاعدة — مبنى رمادي بلا نوافذ",desc:"يُعتقد أنها تحتوي صواريخ باليستية جديدة — التصوير من الخارج كافٍ"}],
+   notes:"الدخول يوم الجمعة مساءً بعد مغادرة القائد. النافذة 90 ثانية في الزاوية الشمالية الشرقية هي الفرصة الوحيدة. نظارات رؤية ليلية ضرورية. الانسحاب عبر الغابة."
+ }},
+];
+
+const SURP=[
+{n:"🚨 انكشاف!",d:"تم رصد أحد عناصرك",eff:"fail",pen:-15},{n:"🔒 تشديد أمني!",d:"رُفع مستوى الأمن",eff:"risk",pen:-10},
+{n:"🤝 عميل مزدوج!",d:"أحد مصادرك يعمل للخصم",eff:"fail",pen:-20},{n:"⚠️ حاجز!",d:"حاجز تفتيش مفاجئ",eff:"delay",pen:-8},
+{n:"📱 اتصال مرصود!",d:"الخصم اعترض اتصالكم",eff:"expose",pen:-12},{n:"✅ معلومة ثمينة!",d:"مصدر قدّم معلومة غير متوقعة",eff:"bonus",pen:15},
+{n:"✅ ثغرة أمنية!",d:"اكتشفتم ثغرة في أمن الهدف",eff:"bonus",pen:12},{n:"⚠️ تغيير جدول!",d:"الهدف غيّر جدوله المعتاد",eff:"delay",pen:-10},
+];
+
+const ANAMES=["أحمد","خالد","عمر","سارة","ليلى","فاطمة","يوسف","مريم","إبراهيم","نور","طارق","هند","رائد","مازن","بلال","سامي","عادل","فارس","حسن","رنا"];
+const CNAMES=["الصقر","الظل","النسر","العقرب","الذئب","الفهد","الثعلب","الصاعقة","الرعد","السهم","الشبح","الريح","البرق","الأسد","الحارس","السيف","الدرع","الرمح","النجم","القمر"];
+
+/* ═══════ INTEL-DRIVEN OPTIONS GENERATOR ═══════ */
+function getSubLocations(mission){
+  if(!mission?.intel)return[];
+  const intel=mission.intel;
+  const opts=[];
+  const seen=new Set();
+  const add=(n,type,ic,city)=>{const key=n+(city||"");if(n&&!seen.has(key)){seen.add(key);opts.push({n,type,ic,city:city||mission.tgtCity||""});}};
+  (intel.locations||[]).forEach(l=>{add(l.name,l.type,"📍",l.city);});
+  (intel.facilities||[]).forEach(f=>{add(f.name,f.type,"🏭",f.city);if(f.loc)add(f.loc,"موقع منشأة","📌",f.city);});
+  (intel.targets||[]).forEach(t=>{if(t.loc)add(t.loc,"موقع هدف بشري","🎯",t.city);});
+  return opts;
+}
+
+function getObjectives(mission,action,subLoc){
+  if(!mission?.intel)return[];
+  const intel=mission.intel;
+  const objs=[];
+  const seen=new Set();
+  const add=(txt)=>{if(txt&&!seen.has(txt)){seen.add(txt);objs.push(txt);}};
+
+  const tgts=intel.targets||[];
+  const locs=intel.locations||[];
+  const facs=intel.facilities||[];
+
+  // Action-specific objectives
+  if(action==="مراقبة سرية"||action==="رصد"){
+    tgts.forEach(t=>add(`رصد تحركات ${t.name}`));
+    locs.forEach(l=>add(`مراقبة ${l.name}`));
+    tgts.forEach(t=>{if(t.schedule)add(`رصد جدول ${t.name}: ${t.schedule.substring(0,35)}`);});
+    add("تحديد نقاط الضعف الأمنية");
+    add("رصد أنماط الدوريات والحراسة");
+  }
+  if(action==="تسلل"){
+    locs.forEach(l=>{add(`التسلل إلى ${l.name}`);if(l.entry)add(`الدخول عبر: ${l.entry.substring(0,40)}`);});
+    facs.forEach(f=>add(`التسلل للوصول إلى ${f.name}`));
+  }
+  if(action==="سرقة وثائق"){
+    facs.forEach(f=>{if(f.desc)add(`سرقة: ${f.name}`);});
+    tgts.forEach(t=>add(`سرقة وثائق من موقع ${t.name}`));
+    add("استخراج ملفات سرية");
+  }
+  if(action==="زرع تنصت"){
+    locs.forEach(l=>add(`زرع تنصت في ${l.name}`));
+    facs.forEach(f=>add(`زرع تنصت في ${f.name}`));
+    tgts.forEach(t=>add(`التنصت على اتصالات ${t.name}`));
+  }
+  if(action==="تجنيد عميل"){
+    tgts.forEach(t=>{add(`تجنيد ${t.name}`);if(t.weakness)add(`استغلال نقطة ضعف: ${t.weakness.substring(0,35)}`);});
+  }
+  if(action==="تبادل معلومات"){
+    tgts.forEach(t=>add(`تبادل معلومات مع/عن ${t.name}`));
+    add("الحصول على معلومات من مصدر محلي");
+  }
+  if(action==="تصوير سري"){
+    facs.forEach(f=>add(`تصوير ${f.name}`));
+    locs.forEach(l=>add(`تصوير ${l.name}`));
+    add("توثيق الأدلة المادية");
+  }
+  if(action==="اختراق إلكتروني"){
+    facs.forEach(f=>{if(f.desc&&(f.desc.includes("سيرفر")||f.desc.includes("اتصال")||f.desc.includes("USB")))add(`اختراق ${f.name}: ${f.desc.substring(0,35)}`);else add(`اختراق أنظمة ${f.name}`);});
+    tgts.forEach(t=>add(`اختراق أجهزة ${t.name}`));
+    add("زرع USB ملغم في النظام");
+  }
+  if(action==="اعتراض اتصالات"){
+    tgts.forEach(t=>add(`اعتراض اتصالات ${t.name}`));
+    facs.forEach(f=>{if(f.type&&f.type.includes("تقني"))add(`اعتراض إشارات ${f.name}`);});
+    add("رصد الاتصالات المشفرة");
+  }
+  if(action==="تنكر"){
+    tgts.forEach(t=>add(`التنكر للاقتراب من ${t.name}`));
+    locs.forEach(l=>add(`التنكر لدخول ${l.name}`));
+    add("إنشاء هوية مزيفة للتغطية");
+  }
+  if(action==="لقاء سري"){
+    tgts.forEach(t=>add(`لقاء سري مع ${t.name}`));
+    locs.forEach(l=>{if(l.type&&(l.type.includes("لقاء")||l.type.includes("مقهى")))add(`لقاء في ${l.name}`);});
+    add("تسليم/استلام معلومات سرية");
+  }
+  if(action==="استجواب"){
+    tgts.forEach(t=>{add(`استجواب ${t.name}`);if(t.weakness)add(`الضغط على ${t.name}: ${t.weakness.substring(0,30)}`);});
+  }
+  if(action==="تصفية"){
+    tgts.forEach(t=>add(`تصفية ${t.name}`));
+    add("تصفية هدف رئيسي");
+  }
+  if(action==="اقتحام"){
+    locs.forEach(l=>add(`اقتحام ${l.name}`));
+    facs.forEach(f=>add(`اقتحام للوصول إلى ${f.name}`));
+  }
+  if(action==="خطف"){
+    tgts.forEach(t=>add(`خطف ${t.name}`));
+    add("خطف هدف للاستجواب");
+  }
+  if(action==="تدمير منشأة"){
+    facs.forEach(f=>add(`تدمير ${f.name}`));
+    locs.forEach(l=>add(`تدمير ${l.name}`));
+  }
+  if(action==="إخلاء"){
+    locs.forEach(l=>{if(l.type&&(l.type.includes("إخلاء")||l.type.includes("ميناء")||l.type.includes("انطلاق")))add(`الإخلاء عبر ${l.name}`);});
+    add("إخلاء الفريق بعد التنفيذ");
+    add("إخلاء طبي عاجل");
+  }
+  if(action==="مطاردة"){
+    add("مطاردة هدف هارب");
+    tgts.forEach(t=>add(`مطاردة ${t.name}`));
+  }
+  if(action==="تهريب"){
+    add("تهريب عنصر/مصدر خارج المدينة");
+    add("تهريب وثائق مسروقة");
+    tgts.forEach(t=>add(`تهريب ${t.name} خارج البلاد`));
+  }
+  if(action==="تزوير وثائق"){
+    add("تزوير هوية للتغطية");
+    add("تزوير تصاريح دخول");
+    add("إنشاء وثائق سفر مزيفة");
+  }
+  if(action==="إنشاء غطاء"){
+    add("إنشاء غطاء دبلوماسي");
+    add("إنشاء هوية تجارية مزيفة");
+    add("تأمين غطاء للفريق بالكامل");
+  }
+  if(action==="تعطيل كاميرات"){
+    locs.forEach(l=>{if(l.security)add(`تعطيل كاميرات ${l.name}`);});
+    add("تعطيل أنظمة المراقبة الأمنية");
+  }
+  if(action==="نقل آمن"){
+    add("نقل فريق العمليات للموقع");
+    add("نقل معدات حساسة");
+    tgts.forEach(t=>add(`نقل ${t.name} لموقع آمن`));
+  }
+  if(action==="تشفير"||action==="تنسيق ميداني"){
+    add("تأمين اتصالات الفريق");
+    add("تنسيق التوقيت بين المجموعات");
+    add("إرسال إشارة البدء للفريق");
+  }
+
+  // Generic fallbacks if nothing matched
+  if(objs.length===0){
+    add("دعم تنفيذ العملية");
+    add("تأمين العملية القادمة");
+    tgts.forEach(t=>add(`استهداف ${t.name}`));
+  }
+
+  return objs;
+}
+
+/* ═══════ RICH NARRATIVE GENERATOR ═══════ */
+function genNarrative(result, mission, playerAg, enemyAg, steps, surprises, team){
+  const ms = mission;
+  const intel = ms?.intel||{};
+  const tgts = intel.targets||[];
+  const locs = intel.locations||[];
+  const ratio = result.ratio;
+  const ok = result.ok;
+  const tot = result.tot;
+  const selT = team || [];
+  
+  // Time of day flavor
+  const timeDescs = {
+    night: ["في جنح الظلام","تحت غطاء الليل","والمدينة نائمة","بينما النجوم تحرس السماء","في ساعات الفجر الأولى"],
+    day: ["تحت أشعة الشمس الحارقة","في وضح النهار المحفوف بالمخاطر","والشوارع تعج بالحركة","بينما المدينة تنبض بالحياة"],
+    evening: ["مع غروب الشمس الأحمر","في ساعة الشفق الغامضة","بينما الأضواء تبدأ بالتلألؤ","والظلال تطول في الشوارع"]
+  };
+  
+  const tensionPhrases = [
+    "كان التوتر يخنق الهواء","الأعصاب مشدودة كأوتار الكمان","كل ثانية تمر ثقيلة كساعة",
+    "القلوب تدق بإيقاع حربي","الصمت المشحون يسبق العاصفة","النَفَس محبوس في الصدور",
+    "الأصابع على الزناد والعيون مفتوحة","كان الخطر يتنفس في رقابهم"
+  ];
+  
+  const successPhrases = [
+    "تم التنفيذ بدقة الساعة السويسرية","كأن أيادٍ خفية ترسم النجاح","الخطة تتكشف كما رُسمت بالضبط",
+    "الاحترافية في أبهى صورها","لحظة مجد تُكتب في سجلات الجهاز","ببراعة تُدرَّس في أكاديميات الاستخبارات",
+    "كان المشهد يستحق أن يُروى للأجيال القادمة","انسابت العملية كالماء في مجراه"
+  ];
+  
+  const failPhrases = [
+    "لكن القدر كان له رأي آخر","انهار كل شيء كبيت من ورق","الفوضى اجتاحت المشهد كتسونامي",
+    "تحولت الخطة المحكمة إلى كابوس","لحظة واحدة فصلت بين النجاح والهاوية","كأن الأرض انشقت تحت أقدامهم",
+    "خيانة الحظ في اللحظة الحاسمة","سقطت كل الحسابات في لحظة واحدة مميتة"
+  ];
+
+  const cityDescriptions = {
+    "القاهرة": "في أزقة القاهرة القديمة، حيث تتشابك الأسرار مع دخان المقاهي ورائحة البخور، وحيث كل حجر يحكي قصة عمرها ألف عام",
+    "الرياض": "في قلب الرياض المتألقة، حيث ناطحات السحاب تعانق الصحراء وحيث القوة تتحدث بصوت هادئ لكن حاسم",
+    "إسطنبول": "على ضفتي البوسفور، حيث يلتقي الشرق بالغرب في مدينة لا تنام ولا تنسى من يعبر شوارعها",
+    "لندن": "في ضباب لندن الأبدي، حيث العالم القديم يلتقي بأحدث تقنيات التجسس في ظلال قصر وستمنستر",
+    "واشنطن": "في عاصمة القرار العالمي، حيث كل خطوة محسوبة وكل كلمة مسموعة وكل ظل مُراقب",
+    "باريس": "في مدينة الأنوار والأسرار، حيث تختبئ الحقائق خلف واجهات المقاهي الباريسية الأنيقة",
+    "برلين": "في برلين التي لم تنسَ حربها الباردة، حيث لا تزال الجدران تحتفظ بأصداء المعلومات المسروقة",
+    "موسكو": "في عمق موسكو المتجمدة، حيث الثلج يخفي أسراراً أعمق من محيطات القطب الشمالي",
+    "بكين": "في بكين المحاطة بعيون إلكترونية لا ترمش، حيث كل وجه مُفهرس وكل خطوة مُتتبعة",
+    "تل أبيب": "في تل أبيب المحصنة كقلعة إلكترونية، حيث البارانويا الأمنية تتحول إلى فنّ",
+    "جنيف": "على ضفاف بحيرة جنيف الهادئة، حيث تُعقد الصفقات الأخطر تحت واجهة الحياد السويسري",
+    "بيروت": "في بيروت الجريحة التي لا تموت، حيث الفوضى حليف من يعرف كيف يستغلها",
+    "الدار البيضاء": "في شوارع الدار البيضاء المتلألئة، حيث المحيط يحمل أسراراً من قارتين",
+    "طوكيو": "في طوكيو المتناقضة، حيث التكنولوجيا المتطرفة تجاور التقاليد العريقة في رقصة أبدية",
+    "كراتشي": "في شوارع كراتشي المزدحمة، حيث يمكن للإنسان أن يختفي في بحر البشر",
+    "روما": "في روما الأبدية، حيث أسرار الفاتيكان تتشابك مع خيوط الاستخبارات العالمية",
+    "فيينا": "في فيينا الأنيقة، المدينة التي لم تتوقف عن كونها ملتقى الجواسيس منذ قرن"
+  };
+
+  // Generate step-by-step narrative
+  const stepNarratives = result.det.map((r, idx) => {
+    const step = steps[idx];
+    const hr = parseInt(step?.time?.split(":")?.[0]) || 2;
+    const timeKey = hr >= 1 && hr <= 5 ? "night" : hr >= 18 || hr === 0 ? "evening" : "day";
+    const timeDesc = pick(timeDescs[timeKey]);
+    const tension = pick(tensionPhrases);
+    const cityDesc = cityDescriptions[r.loc] || `في أعماق ${r.loc}، حيث لا مكان للخطأ`;
+    
+    let narrative = "";
+    
+    // Opening for each step
+    if(idx === 0) {
+      narrative += `${cityDesc}، بدأت عملية "${ms.name}" ${timeDesc}. ${tension}.\n\n`;
+    }
+    
+    // Agent intro
+    const agentTitle = r.ag;
+    const specInfo = step ? selT?.find(t => t.codeName === r.ag) : null;
+    
+    if(r.ok) {
+      // Success narrative
+      const successDetail = pick(successPhrases);
+      narrative += `⌘ الخطوة ${r.sid} — "${agentTitle}" ➜ ${r.act}:\n`;
+      
+      if(r.act === "مراقبة سرية" || r.act === "رصد") {
+        narrative += `اتخذ "${agentTitle}" موقعه ${r.subLoc ? `في "${r.subLoc}"` : `في ${r.loc}`} ${timeDesc}. بعيون ثاقبة وصبر الحجر، رصد كل حركة وسجّل كل تفصيلة. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "تسلل") {
+        narrative += `تحرّك "${agentTitle}" كظلٍ بين الظلال، ${timeDesc}. كل خطوة محسوبة، كل نَفَس مكتوم. تجاوز نقاط المراقبة ${r.subLoc ? `ودخل "${r.subLoc}"` : ""} دون أن يثير شكّاً واحداً. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "سرقة وثائق") {
+        narrative += `بأصابع لا ترتجف، وصل "${agentTitle}" إلى الهدف ${r.subLoc ? `في "${r.subLoc}"` : ""}. كل ثانية محسوبة بدقة. استخرج الملفات المطلوبة وأخفاها بمهارة. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "تجنيد عميل") {
+        narrative += `في لقاءٍ يبدو عابراً لكنه مدروس بعناية، اقترب "${agentTitle}" من الهدف. كلمات مختارة بعناية، وعود بلا وعود، وضغط ناعم في المكان الصحيح. ${r.obj ? `🎯 "${r.obj}"` : ""} ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "اختراق إلكتروني") {
+        narrative += `أضاء شاشة الحاسوب وجه "${agentTitle}" بنورٍ أزرق باهت ${timeDesc}. أصابعه تتراقص على لوحة المفاتيح كعازف بيانو محترف. ${r.subLoc ? `اخترق أنظمة "${r.subLoc}"` : "اخترق النظام"} طبقة بعد طبقة. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "اقتحام") {
+        narrative += `انفجر الباب! "${agentTitle}" اقتحم ${r.subLoc ? `"${r.subLoc}"` : "الموقع"} بقوة الرعد وسرعة البرق. كل عنصر في موقعه المحدد، كل حركة منسقة كمعزوفة عسكرية. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "إخلاء") {
+        narrative += `"انسحبوا الآن!" — الأمر جاء حاسماً. "${agentTitle}" قاد عملية الإخلاء ${r.subLoc ? `من "${r.subLoc}"` : ""} بكفاءة مذهلة. كل ثانية تأخير كانت تعني كارثة. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else if(r.act === "تصفية") {
+        narrative += `في لحظة واحدة فاصلة ${timeDesc}، نفّذ "${agentTitle}" المهمة بصمت مطبق. لا أثر، لا شاهد، لا خطأ. كأنه لم يكن هناك أحد. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : successDetail}`;
+      } else {
+        narrative += `نفّذ "${agentTitle}" مهمة "${r.act}" ${r.subLoc ? `في "${r.subLoc}"` : `في ${r.loc}`} ${timeDesc}. ${successDetail}. ${r.reasons?.[0] ? `✦ ${r.reasons[0]}` : ""}`;
+      }
+      
+      // Add other reasons
+      if(r.reasons?.length > 1) {
+        narrative += `\n` + r.reasons.slice(1).map(x => `   ✦ ${x}`).join("\n");
+      }
+      
+    } else {
+      // Failure narrative
+      const failDetail = pick(failPhrases);
+      narrative += `✗ الخطوة ${r.sid} — "${agentTitle}" ➜ ${r.act}:\n`;
+      
+      if(r.fails?.length) {
+        const mainFail = r.fails[0];
+        if(mainFail.includes("تخصص")) {
+          narrative += `هنا وقع الخطأ القاتل. "${agentTitle}" لم يكن الشخص المناسب لهذه المهمة. ${mainFail}. كمن يرسل طبّاخاً لإصلاح طائرة — النتيجة كانت محتومة. ${failDetail}`;
+        } else if(mainFail.includes("معدات")) {
+          narrative += `وصل "${agentTitle}" إلى ${r.subLoc ? `"${r.subLoc}"` : "الموقع"} ليكتشف أن يده فارغة من الأدوات اللازمة. ${mainFail}. كجندي في المعركة بلا سلاح — ${failDetail}`;
+        } else if(mainFail.includes("مركبة")) {
+          narrative += `في اللحظة الحاسمة، لم تكن هناك وسيلة للتحرك. ${mainFail}. العملية تجمّدت في مكانها. ${failDetail}`;
+        } else if(mainFail.includes("خطورة") || mainFail.includes("أمني")) {
+          narrative += `${r.loc} ابتلعت "${agentTitle}" في شبكتها الأمنية المحكمة. ${mainFail}. ${failDetail}`;
+        } else if(mainFail.includes("فشلت") || mainFail.includes("انهيار")) {
+          narrative += `كأحجار الدومينو، سقطت هذه الخطوة بسبب فشل ما قبلها. ${mainFail}. ${failDetail}`;
+        } else if(mainFail.includes("موقع") || mainFail.includes("مسرح")) {
+          narrative += `"${agentTitle}" كان في المكان الخطأ تماماً! ${mainFail}. كمن يبحث عن إبرة في محيط — ${failDetail}`;
+        } else {
+          narrative += `واجه "${agentTitle}" كابوساً في ${r.subLoc ? `"${r.subLoc}"` : r.loc}. ${mainFail}. ${failDetail}`;
+        }
+      } else {
+        narrative += `فشل "${agentTitle}" في تنفيذ "${r.act}" ${r.subLoc ? `في "${r.subLoc}"` : `في ${r.loc}`}. ${failDetail}`;
+      }
+      
+      // Add other fails
+      if(r.fails?.length > 1) {
+        narrative += `\n` + r.fails.slice(1).map(x => `   ✗ ${x}`).join("\n");
+      }
+      // Add any reasons even in failure
+      if(r.reasons?.length) {
+        narrative += `\n` + r.reasons.map(x => `   ✦ (إيجابي) ${x}`).join("\n");
+      }
+    }
+    
+    return { ...r, narrative, stepIdx: idx };
+  });
+  
+  // Surprise events narrative
+  const surpriseNarr = surprises.map(s => {
+    if(s.pen > 0) return `💫 تحوّل مفاجئ! ${s.n}: ${s.d} — هدية القدر التي لم يتوقعها أحد في الخطوة ${s.step}.`;
+    return `⚡ ضربة قدر! ${s.n}: ${s.d} — زلزال هزّ العملية بأكملها في الخطوة ${s.step}.`;
+  });
+  
+  // Final grand narrative
+  let grandFinale = "";
+  const tgtCity = ms.tgtCity;
+  const cityFlavor = cityDescriptions[tgtCity] || `في أعماق ${tgtCity}`;
+  
+  if(ratio >= 0.8) {
+    grandFinale = `\n═══ الخاتمة ═══\n\n` +
+    `${cityFlavor}... انتهت عملية "${ms.name}" بنجاح يُدرَّس في أكاديميات الاستخبارات لعقود قادمة.\n\n` +
+    `${playerAg.flag} ${playerAg.name} أثبت مرة أخرى لماذا يقف في القمة. ${ok} من ${tot} خطوات نُفذت بدقة تقطع الأنفاس. ` +
+    `خطة محكمة بُنيت على قراءة ذكية للإحاطة الاستخباراتية، واختيار دقيق للتخصصات، وتوقيت لا يخطئ.\n\n` +
+    `${enemyAg.flag} ${enemyAg.en} لم يكن أمامه فرصة — تفوقنا الميداني كان ساحقاً. ` +
+    `العناصر عادوا سالمين، والأهداف تحققت، والعدو يلملم أشلاء دفاعاته المنهارة.\n\n` +
+    `★ هذه العملية ستُكتب بحروف من ذهب في سجلات الجهاز. ★`;
+  } else if(ratio >= 0.5) {
+    grandFinale = `\n═══ الخاتمة ═══\n\n` +
+    `${cityFlavor}... انتهت عملية "${ms.name}" بنتائج مختلطة تثير أسئلة أكثر مما تقدم إجابات.\n\n` +
+    `${ok} خطوات نجحت، لكن ${tot-ok} خطوات فشلت — وكل فشل ترك جرحاً في العملية. ` +
+    `الخطة احتوت على ثغرات: ربما تخصصات لم تُختر بعناية كافية، أو معدات نُسيت في المستودع، أو مواقع لم تُدرس جيداً من الإحاطة.\n\n` +
+    `${enemyAg.flag} ${enemyAg.en} صمد أمام بعض الضربات وأعاد ترتيب صفوفه. ` +
+    `الدرس واضح: الإحاطة الاستخباراتية تحتوي كل ما تحتاجه — لكن التنفيذ يحتاج تركيزاً أعلى.\n\n` +
+    `⚡ نصف نجاح أفضل من فشل كامل، لكن في عالم الاستخبارات... نصف النجاح قد يعني نصف الكارثة.`;
+  } else {
+    grandFinale = `\n═══ الخاتمة ═══\n\n` +
+    `${cityFlavor}... ستُذكر عملية "${ms.name}" كواحدة من أحلك الصفحات في تاريخ ${playerAg.name}.\n\n` +
+    `${tot-ok} خطوات من أصل ${tot} انتهت بالفشل — نسبة كارثية لا تُبرَّر. ` +
+    `الأخطاء كانت جوهرية وليست هامشية: عناصر بتخصصات خاطئة أُرسلوا لمهام لا يفقهون فيها شيئاً، معدات حيوية لم تُشترَ أصلاً، ` +
+    `ومواقع التنفيذ كانت بعيدة كل البعد عن مسرح العمليات الحقيقي.\n\n` +
+    `${enemyAg.flag} ${enemyAg.en} لم يحتج لبذل جهد كبير — لقد هزمنا أنفسنا بأنفسنا. ` +
+    `الإحاطة الاستخباراتية كانت واضحة كالشمس: الأهداف البشرية، نقاط ضعفهم، المواقع الدقيقة، توقيتات الدخول — كل شيء كان هناك.\n\n` +
+    `💀 العودة إلى طاولة التخطيط ليست خياراً — إنها ضرورة حياة أو موت.`;
+  }
+  
+  return { stepNarratives, surpriseNarr, grandFinale };
+}
+
+/* ═══════ RESULTS MAP COMPONENT ═══════ */
+const ResultsMap=({steps=[],execRes=[],mission,playerAg,enemyAg})=>{
+  const [animPhase, setAnimPhase] = useState(0);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [hoveredCity, setHoveredCity] = useState(null);
+  
+  useEffect(()=>{
+    const t1=setTimeout(()=>setAnimPhase(1),300);
+    const t2=setTimeout(()=>setAnimPhase(2),1200);
+    const t3=setTimeout(()=>setAnimPhase(3),2000);
+    let stepTimers=[];
+    if(execRes.length>0){
+      execRes.forEach((_,i)=>{
+        stepTimers.push(setTimeout(()=>setActiveStep(i),2500+i*800));
+      });
+      stepTimers.push(setTimeout(()=>setActiveStep(-2),2500+execRes.length*800));
+    }
+    return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);stepTimers.forEach(clearTimeout)};
+  },[execRes.length]);
+
+  const usedCities = [...new Set(steps.map(s=>s.location).filter(Boolean))];
+  const tgtCity = mission?.tgtCity;
+  
+  // Map projection helpers
+  const projX = lng => ((lng + 180) / 360) * 900;
+  const projY = lat => ((90 - lat) / 180) * 480;
+  
+  // Build route data
+  const routeData = execRes.map((r,i)=>{
+    const city = CI.find(c=>c.n===r.loc);
+    return city ? { ...r, x: projX(city.lng), y: projY(city.lat), city, stepIdx: i } : null;
+  }).filter(Boolean);
+
+  return(
+  <div style={{position:"relative",width:"100%",background:"linear-gradient(180deg,#020a18,#0a1628,#061020)",borderRadius:12,overflow:"hidden",border:"1px solid #1a274488",boxShadow:"0 0 40px #00000066"}}>
+    {/* Title overlay */}
+    <div style={{position:"absolute",top:12,right:16,zIndex:10,display:"flex",alignItems:"center",gap:8}}>
+      <div style={{background:"#000000aa",backdropFilter:"blur(8px)",padding:"8px 16px",borderRadius:8,border:"1px solid #00f0ff33"}}>
+        <div style={{fontSize:8,color:"#00f0ff",fontFamily:"'Orbitron'",letterSpacing:2}}>OPERATION MAP</div>
+        <div style={{fontSize:12,color:"#e2e8f0",fontWeight:700}}>{mission?.name}</div>
+      </div>
+    </div>
+    
+    {/* Legend */}
+    <div style={{position:"absolute",bottom:12,right:16,zIndex:10,background:"#000000aa",backdropFilter:"blur(8px)",padding:"8px 12px",borderRadius:8,border:"1px solid #1a274488",display:"flex",gap:12,alignItems:"center"}}>
+      {[{c:"#22c55e",l:"نجاح"},{c:"#ef4444",l:"فشل"},{c:"#eab308",l:"مسرح العملية"},{c:"#00f0ff",l:"مدينة"}].map((x,i)=>
+        <div key={i} style={{display:"flex",alignItems:"center",gap:4}}>
+          <div style={{width:8,height:8,borderRadius:"50%",background:x.c}}/>
+          <span style={{fontSize:7,color:"#94a3b8"}}>{x.l}</span>
+        </div>
+      )}
+    </div>
+
+    {/* Step indicator */}
+    {activeStep >= 0 && activeStep < execRes.length && (
+      <div style={{position:"absolute",top:12,left:16,zIndex:10,background:execRes[activeStep]?.ok?"#065f46dd":"#7f1d1ddd",backdropFilter:"blur(8px)",padding:"6px 14px",borderRadius:8,border:`1px solid ${execRes[activeStep]?.ok?"#22c55e":"#ef4444"}44`,animation:"fadeUp .3s ease"}}>
+        <div style={{fontSize:8,color:execRes[activeStep]?.ok?"#86efac":"#fca5a5",fontWeight:700}}>خطوة {activeStep+1}: {execRes[activeStep]?.act}</div>
+        <div style={{fontSize:7,color:"#94a3b8"}}>{execRes[activeStep]?.ag} — {execRes[activeStep]?.loc}</div>
+      </div>
+    )}
+    
+    {activeStep === -2 && (
+      <div style={{position:"absolute",top:12,left:16,zIndex:10,background:"#000000cc",backdropFilter:"blur(8px)",padding:"6px 14px",borderRadius:8,border:"1px solid #7c3aed44",animation:"fadeUp .3s ease"}}>
+        <div style={{fontSize:9,color:"#c4b5fd",fontWeight:700}}>✓ اكتملت العملية</div>
+      </div>
+    )}
+
+    <svg viewBox="0 0 900 480" style={{width:"100%",height:"100%",minHeight:400}}>
+      <defs>
+        <radialGradient id="rmg"><stop offset="0%" stopColor="#00f0ff" stopOpacity=".6"/><stop offset="100%" stopColor="#00f0ff" stopOpacity="0"/></radialGradient>
+        <radialGradient id="rmr"><stop offset="0%" stopColor="#ef4444" stopOpacity=".6"/><stop offset="100%" stopColor="#ef4444" stopOpacity="0"/></radialGradient>
+        <radialGradient id="rms"><stop offset="0%" stopColor="#22c55e" stopOpacity=".6"/><stop offset="100%" stopColor="#22c55e" stopOpacity="0"/></radialGradient>
+        <radialGradient id="rmt"><stop offset="0%" stopColor="#eab308" stopOpacity=".5"/><stop offset="100%" stopColor="#eab308" stopOpacity="0"/></radialGradient>
+        <filter id="rmgl"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="rmgl2"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#22c55e" opacity=".7"/></marker>
+        <marker id="arrowR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#ef4444" opacity=".7"/></marker>
+      </defs>
+      
+      {/* Grid */}
+      {animPhase>=1 && <>
+        {[...Array(46)].map((_,i)=><line key={`v${i}`} x1={i*20} y1="0" x2={i*20} y2="480" stroke="#1a2744" strokeWidth=".15" opacity={animPhase>=1?".4":"0"} style={{transition:"opacity 1s"}}/>)}
+        {[...Array(25)].map((_,i)=><line key={`h${i}`} x1="0" y1={i*20} x2="900" y2={i*20} stroke="#1a2744" strokeWidth=".15" opacity={animPhase>=1?".4":"0"} style={{transition:"opacity 1s"}}/>)}
+      </>}
+      
+      {/* Route lines between steps with animation */}
+      {animPhase>=2 && routeData.reduce((acc,s,i,arr)=>{
+        if(i===0)return acc;
+        const p=arr[i-1];
+        if(p.city.n===s.city.n)return acc;
+        const mx=(p.x+s.x)/2, my=Math.min(p.y,s.y)-30;
+        const pathD=`M${p.x},${p.y} Q${mx},${my} ${s.x},${s.y}`;
+        const isActive = activeStep >= i || activeStep === -2;
+        acc.push(
+          <g key={`route${i}`} style={{opacity:isActive?1:.15,transition:"opacity .5s"}}>
+            <path d={pathD} fill="none" stroke={s.ok?"#22c55e":"#ef4444"} strokeWidth="1.5" strokeDasharray="6,4" markerEnd={s.ok?"url(#arrowG)":"url(#arrowR)"} style={{animation:isActive?"routeGlow 2s infinite":"none"}} filter="url(#rmgl2)"/>
+            <text x={mx} y={my-6} textAnchor="middle" fill="#475569" fontSize="5" fontFamily="'Orbitron'">{i}</text>
+          </g>
+        );
+        return acc;
+      },[])}
+      
+      {/* All cities (dim) */}
+      {animPhase>=1 && CI.map((c,i)=>{
+        const x=projX(c.lng), y=projY(c.lat);
+        const isUsed = usedCities.includes(c.n);
+        const isTarget = c.n === tgtCity;
+        if(isUsed || isTarget) return null;
+        return(
+          <g key={`city${i}`} style={{opacity:.25}}>
+            <circle cx={x} cy={y} r="1.5" fill="#334155"/>
+            <text x={x} y={y-4} textAnchor="middle" fill="#334155" fontSize="4" fontFamily="'Noto Kufi Arabic'">{c.n}</text>
+          </g>
+        );
+      })}
+      
+      {/* Target city - special emphasis */}
+      {animPhase>=1 && (()=>{
+        const tc = CI.find(c=>c.n===tgtCity);
+        if(!tc) return null;
+        const x=projX(tc.lng), y=projY(tc.lat);
+        return(
+          <g>
+            <circle cx={x} cy={y} r="25" fill="url(#rmt)" opacity=".4"><animate attributeName="r" values="20;30;20" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx={x} cy={y} r="12" fill="none" stroke="#eab308" strokeWidth=".4" strokeDasharray="3,2"><animateTransform attributeName="transform" type="rotate" values={`0 ${x} ${y};360 ${x} ${y}`} dur="20s" repeatCount="indefinite"/></circle>
+            <circle cx={x} cy={y} r="4" fill="#eab308" opacity=".6" filter="url(#rmgl)"/>
+            <text x={x} y={y-10} textAnchor="middle" fill="#eab308" fontSize="6.5" fontWeight="700" fontFamily="'Noto Kufi Arabic'" filter="url(#rmgl2)">📍 {tc.n}</text>
+            <text x={x} y={y+14} textAnchor="middle" fill="#eab30888" fontSize="4" fontFamily="'Orbitron'">TARGET ZONE</text>
+          </g>
+        );
+      })()}
+      
+      {/* Used cities with results */}
+      {animPhase>=2 && usedCities.map((cn,i)=>{
+        const c = CI.find(x=>x.n===cn);
+        if(!c) return null;
+        const x=projX(c.lng), y=projY(c.lat);
+        const cityResults = execRes.filter(r=>r.loc===cn);
+        const cityOk = cityResults.filter(r=>r.ok).length;
+        const cityFail = cityResults.length - cityOk;
+        const allOk = cityFail === 0;
+        const allFail = cityOk === 0;
+        const color = allOk ? "#22c55e" : allFail ? "#ef4444" : "#eab308";
+        const gradId = allOk ? "rms" : allFail ? "rmr" : "rmt";
+        const isTarget = cn === tgtCity;
+        const isHovered = hoveredCity === cn;
+        const isActiveCity = activeStep >= 0 && activeStep < execRes.length && execRes[activeStep]?.loc === cn;
+        
+        return(
+          <g key={`used${i}`} style={{cursor:"pointer",animation:`markerDrop .5s ease ${i*0.15}s both`}} 
+             onMouseEnter={()=>setHoveredCity(cn)} onMouseLeave={()=>setHoveredCity(null)}>
+            {/* Outer glow */}
+            <circle cx={x} cy={y} r="18" fill={`url(#${gradId})`}>
+              <animate attributeName="r" values="14;22;14" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            
+            {/* Active step highlight */}
+            {isActiveCity && <>
+              <circle cx={x} cy={y} r="6" fill="none" stroke="#fff" strokeWidth=".5" opacity=".6">
+                <animate attributeName="r" values="6;18;6" dur="1.5s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".6;0;.6" dur="1.5s" repeatCount="indefinite"/>
+              </circle>
+            </>}
+            
+            {/* Result indicators (mini circles around city) */}
+            {cityResults.map((r,j)=>{
+              const angle = (j / cityResults.length) * Math.PI * 2 - Math.PI/2;
+              const rx = x + Math.cos(angle) * 10;
+              const ry = y + Math.sin(angle) * 10;
+              return <circle key={j} cx={rx} cy={ry} r="2" fill={r.ok?"#22c55e":"#ef4444"} opacity=".8" filter="url(#rmgl2)"/>;
+            })}
+            
+            {/* Main dot */}
+            <circle cx={x} cy={y} r={isHovered?5:3.5} fill={color} filter="url(#rmgl)" style={{transition:"r .2s"}}/>
+            
+            {/* City name */}
+            <text x={x} y={y-(isTarget?16:9)} textAnchor="middle" fill={color} fontSize={isTarget?"6.5":"5.5"} fontWeight="700" fontFamily="'Noto Kufi Arabic'" filter="url(#rmgl2)">{cn}</text>
+            
+            {/* Score badge */}
+            <rect x={x-12} y={y+6} width="24" height="10" rx="3" fill="#000000cc" stroke={color} strokeWidth=".4"/>
+            <text x={x} y={y+13} textAnchor="middle" fill={color} fontSize="5" fontFamily="'Orbitron'" fontWeight="700">{cityOk}/{cityResults.length}</text>
+            
+            {/* Hover tooltip */}
+            {isHovered && (
+              <g>
+                <rect x={x-50} y={y-45} width="100" height="28" rx="4" fill="#0a0f1edd" stroke={color} strokeWidth=".5"/>
+                <text x={x} y={y-35} textAnchor="middle" fill="#e2e8f0" fontSize="5" fontFamily="'Noto Kufi Arabic'">{cn} — {c.co}</text>
+                <text x={x} y={y-27} textAnchor="middle" fill={color} fontSize="4.5" fontFamily="'Noto Kufi Arabic'">✓{cityOk} ✗{cityFail} | أمن: {c.sec}</text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      
+      {/* Agency flags */}
+      {animPhase>=3 && (()=>{
+        const pCity = CI.find(c=>c.co === playerAg?.country);
+        const eCity = CI.find(c=>c.co === enemyAg?.country);
+        return <>
+          {pCity && <text x={projX(pCity.lng)} y={projY(pCity.lat)-18} textAnchor="middle" fontSize="12" style={{animation:"agentPulse 2s infinite"}} fill={playerAg?.ac}>{playerAg?.flag}</text>}
+          {eCity && <text x={projX(eCity.lng)} y={projY(eCity.lat)-18} textAnchor="middle" fontSize="12" opacity=".6">{enemyAg?.flag}</text>}
+        </>;
+      })()}
+      
+      {/* Operation result stamp */}
+      {activeStep === -2 && (()=>{
+        const ratio = execRes.filter(r=>r.ok).length / (execRes.length||1);
+        const stampColor = ratio >= .8 ? "#22c55e" : ratio >= .5 ? "#eab308" : "#ef4444";
+        const stampText = ratio >= .8 ? "نجاح" : ratio >= .5 ? "جزئي" : "فشل";
+        return(
+          <g style={{animation:"stampRotate .6s ease both"}}>
+            <rect x="350" y="180" width="200" height="80" rx="8" fill="none" stroke={stampColor} strokeWidth="3" opacity=".5" transform="rotate(-8 450 220)"/>
+            <text x="450" y="228" textAnchor="middle" fill={stampColor} fontSize="28" fontWeight="900" fontFamily="'Noto Kufi Arabic'" opacity=".45" transform="rotate(-8 450 220)">{stampText}</text>
+          </g>
+        );
+      })()}
+    </svg>
+  </div>
+  );
+};
+
+/* ═══════ VALIDATION ENGINE ═══════ */
+function validate(steps,team,equip,vehs,mission,pAg,eAg){
+  const res=[];
+  const intel=mission.intel||{};
+  const tgtNames=(intel.targets||[]).map(t=>t.name);
+  const tgtLocs=(intel.locations||[]).map(l=>l.name);
+  const facNames=(intel.facilities||[]).map(f=>f.name);
+  const allIntelLocs=[...(intel.locations||[]).map(l=>l.name),...(intel.facilities||[]).map(f=>f.name),...(intel.facilities||[]).map(f=>f.loc||""),...(intel.targets||[]).map(t=>t.loc||"")];
+
+  steps.forEach((s,idx)=>{
+    const ad=AC.find(a=>a.n===s.action);
+    const agent=team.find(t=>t.codeName===s.agent);
+    const city=CI.find(c=>c.n===s.location);
+    let sc=50,reasons=[],fails=[],crit=false;
+
+    if(!agent){fails.push(`العنصر "${s.agent||'—'}" غير موجود`);crit=true;}
+    if(!ad){fails.push(`الفعل "${s.action||'—'}" غير معروف`);crit=true;}
+    if(!city){fails.push(`الموقع "${s.location||'—'}" غير معروف`);crit=true;}
+    if(crit){res.push({sid:s.id,ok:false,sc:0,pts:0,reasons,fails,ag:s.agent,act:s.action,loc:s.location,subLoc:s.subLocation||"",obj:s.objective||""});return;}
+
+    // Spec match
+    const specOk=(ad.rq||[]).includes(agent.specId);
+    if(!specOk){const need=(ad.rq||[]).map(r=>SP.find(x=>x.id===r)?.n||r).join('/');fails.push(`"${agent.codeName}" (${SP.find(x=>x.id===agent.specId)?.n}) ليس التخصص المناسب — المطلوب: ${need}`);sc-=35;}
+    else{sc+=15;reasons.push("التخصص مناسب تماماً");}
+
+    // Equipment
+    const me=(ad.eq||[]).filter(r=>!equip.find(e=>e.n===r));
+    if(me.length){fails.push(`معدات ناقصة: ${me.join('، ')}`);sc-=20*me.length;}
+    else if((ad.eq||[]).length){sc+=10;reasons.push("جميع المعدات متوفرة");}
+
+    // Vehicle
+    if(ad.needVeh&&vehs.length===0){fails.push(`"${s.action}" يحتاج مركبة — لا مركبات!`);sc-=30;}
+    else if(ad.needVeh){sc+=8;reasons.push(`مركبة جاهزة: ${vehs[0].n}`);}
+
+    // City risk
+    if(city.rk>=7){sc-=15;fails.push(`${city.n} شديدة الخطورة (${city.sec})`);}
+    else if(city.rk>=5){sc-=8;fails.push(`${city.n} متوسطة الخطورة`);}
+    else{sc+=5;reasons.push(`${city.n} آمنة نسبياً`);}
+
+    // Mission location check
+    const tgt=mission.tgtCity;
+    const mustBeInTgt=["تسلل","سرقة وثائق","اقتحام","زرع تنصت","تصوير سري","استجواب","تصفية","خطف","تدمير منشأة","تعطيل كاميرات"];
+    if(tgt&&mustBeInTgt.includes(s.action)&&city.n!==tgt){
+      fails.push(`"${s.action}" يجب تنفيذه في ${tgt} (مسرح العملية) وليس ${city.n}`);sc-=25;
+    } else if(tgt&&mustBeInTgt.includes(s.action)&&city.n===tgt){sc+=8;reasons.push("الموقع صحيح — مسرح العملية");}
+
+    // Sub-location matching with intel (dropdown-controlled values)
+    if(s.subLocation&&s.subLocation.trim()){
+      const sub=s.subLocation.trim();
+      const slOpts=getSubLocations(mission);
+      const matchEntry=slOpts.find(o=>o.n===sub);
+      if(matchEntry){
+        sc+=12;reasons.push(`📍 موقع دقيق من الإحاطة: "${sub}" (${matchEntry.type})`);
+        // Cross-check: city in step must match city of sub-location
+        if(matchEntry.city&&city.n!==matchEntry.city){
+          sc-=20;fails.push(`⛔ الموقع الدقيق "${sub}" موجود في ${matchEntry.city} — لكنك اخترت ${city.n}!`);
+        } else if(matchEntry.city&&city.n===matchEntry.city){
+          sc+=5;reasons.push(`✅ المدينة (${city.n}) تتطابق مع موقع الهدف`);
+        }
+      }
+      else{sc+=4;reasons.push(`تم تحديد موقع: "${sub}"`);}
+    } else {
+      const critActs=["تسلل","سرقة وثائق","اقتحام","زرع تنصت","تصوير سري","خطف","تدمير منشأة"];
+      if(critActs.includes(s.action)){sc-=8;fails.push("لم يُحدد الموقع الدقيق — أين بالضبط داخل المدينة؟");}
+    }
+
+    // Objective scoring (dropdown-controlled values)
+    if(s.objective&&s.objective.trim()){
+      const obj=s.objective.trim();
+      const obOpts=getObjectives(mission,s.action,s.subLocation);
+      if(obOpts.includes(obj)){sc+=8;reasons.push(`🎯 هدف استخباراتي: "${obj.substring(0,40)}${obj.length>40?"...":""}"`);
+      } else {sc+=4;reasons.push(`هدف محدد: "${obj.substring(0,35)}"`);}
+    } else {
+      sc-=5;fails.push("لا هدف للخطوة — خطة بدون تبرير تكتيكي");
+    }
+
+    // Intel awareness — does plan match intel?
+    if((mission.reqAct||[]).includes(s.action)){sc+=10;reasons.push("فعل مطلوب مباشرة للنجاح");}
+
+    // Timing
+    const hr=parseInt(s.time?.split(":")?.[0])||0;
+    if(["تسلل","سرقة وثائق","زرع تنصت","تصوير سري","خطف","تدمير منشأة","اقتحام"].includes(s.action)){
+      if(hr>=1&&hr<=5){sc+=10;reasons.push("التوقيت الليلي مثالي لهذه العملية");}
+      else if(hr>=9&&hr<=17){sc-=12;fails.push("تنفيذ هذا الفعل نهاراً يزيد خطر الانكشاف جداً");}
+    }
+    if(s.time==="00:00"&&!["تزوير وثائق","إنشاء غطاء","تشفير"].includes(s.action)){sc-=5;fails.push("التوقيت الافتراضي 00:00 غير واقعي");}
+
+    // Linked step logic
+    if(s.linkedTo){
+      const linked=steps.find(x=>x.id==s.linkedTo);
+      const lr=res.find(r=>r.sid==s.linkedTo);
+      if(linked){
+        if(s.relation==="next"&&lr&&!lr.ok){fails.push(`الخطوة السابقة ${linked.id} فشلت — انهيار تسلسلي`);sc-=40;}
+        if(s.relation==="pst"&&linked.location!==s.location){fails.push(`"زمكانياً" يتطلب نفس الموقع — لكن الخطوة ${linked.id} في ${linked.location}`);sc-=25;}
+        if(s.relation==="pl"&&linked.location!==s.location){fails.push(`"مكانياً" يتطلب نفس الموقع — المواقع مختلفة`);sc-=20;}
+      }
+    }
+
+    // Group order
+    if(idx>0&&parseInt(s.group)<parseInt(steps[idx-1].group)){fails.push("ترتيب المجموعات غير صحيح");sc-=10;}
+
+    // Agency boost
+    sc+=Math.floor((agent.skill||50)/5)+Math.floor((pAg.pw-eAg.st)/5);
+    sc+=rng(-4,4);
+    const finalSc=Math.max(0,Math.min(100,sc));
+    const ok=finalSc>=45;
+    res.push({sid:s.id,ok,sc:finalSc,pts:ok?rng(10,22):0,reasons,fails,ag:agent.codeName,act:s.action,loc:city.n,subLoc:s.subLocation||"",obj:s.objective||""});
+  });
+  return res;
+}
+
+/* ═══════ UI ═══════ */
+const Bar=({l,v,max=100,c="#00f0ff",t})=><div style={{marginBottom:t?2:4}}><div style={{display:"flex",justifyContent:"space-between",fontSize:t?8:9,color:"#475569",marginBottom:1}}><span>{l}</span><span style={{color:c,fontWeight:700}}>{v}</span></div><div style={{height:t?3:4,background:"#080e1c",borderRadius:2,overflow:"hidden"}}><div style={{width:`${(v/max)*100}%`,height:"100%",background:`linear-gradient(90deg,${c}55,${c})`,borderRadius:2,transition:"width .7s ease"}}/></div></div>;
+
+const Btn=({children,onClick,c="#00f0ff",dis,sm,gh,st={}})=><button disabled={dis} onClick={onClick} style={{background:dis?"#0a0f1e":gh?"transparent":`linear-gradient(135deg,${c}12,${c}28)`,border:`1px solid ${dis?"#1a2744":gh?c+"44":c}`,color:dis?"#334155":"#e2e8f0",padding:sm?"3px 10px":"8px 20px",borderRadius:7,fontSize:sm?9:11,fontWeight:600,boxShadow:dis||gh?"none":`0 0 12px ${c}15`,...st}}>{children}</button>;
+
+const Pnl=({children,title:t,icon:ic,glow:g,style:s={}})=><div style={{background:"linear-gradient(145deg,#0a0f1e,#0f1628)",border:`1px solid ${g||"#1a2744"}44`,borderRadius:10,padding:14,boxShadow:g?`0 0 16px ${g}0a`:"0 2px 16px #00000033",...s}}>{t&&<div style={{display:"flex",alignItems:"center",gap:6,marginBottom:12,paddingBottom:8,borderBottom:"1px solid #1a2744"}}>{ic&&<span style={{fontSize:14}}>{ic}</span>}<h3 style={{margin:0,fontSize:12,fontWeight:700}}>{t}</h3></div>}{children}</div>;
+
+const NavBtn=({label,onClick,icon})=><button onClick={onClick} style={{background:"#0a0f1e",border:"1px solid #1a2744",color:"#94a3b8",padding:"5px 14px",borderRadius:6,fontSize:10,display:"flex",alignItems:"center",gap:4}}>{icon||"↩"} {label}</button>;
+
+const Notif=({n})=>n?<div style={{position:"fixed",top:14,left:"50%",transform:"translateX(-50%)",zIndex:999,background:n.t==="w"?"#78350f":n.t==="ok"?"#065f46":"#0c4a6e",color:"#e2e8f0",padding:"7px 22px",borderRadius:7,fontSize:10,boxShadow:"0 4px 20px #00000066",animation:"fadeUp .2s ease",border:"1px solid #ffffff0d"}}>{n.m}</div>:null;
+
+/* ═══════ LIVE MAP with animated agents ═══════ */
+const LiveMap=({steps=[],execRes=[],curStep=-1,executing=false})=>{
+  const used=steps.map(s=>s.location).filter(Boolean);
+  const activeSteps=execRes.map((r,i)=>({...steps[i],...r}));
+  return(
+  <div style={{position:"relative",width:"100%",height:320,background:"linear-gradient(180deg,#040a14,#0a1628)",borderRadius:8,overflow:"hidden",border:"1px solid #1a2744"}}>
+    <svg viewBox="0 0 520 320" style={{width:"100%",height:"100%"}}>
+      <defs>
+        <radialGradient id="ag"><stop offset="0%" stopColor="#00f0ff" stopOpacity=".5"/><stop offset="100%" stopColor="#00f0ff" stopOpacity="0"/></radialGradient>
+        <radialGradient id="rg"><stop offset="0%" stopColor="#ef4444" stopOpacity=".5"/><stop offset="100%" stopColor="#ef4444" stopOpacity="0"/></radialGradient>
+        <filter id="gl"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      {[...Array(26)].map((_,i)=><line key={`v${i}`} x1={i*20} y1="0" x2={i*20} y2="320" stroke="#1a2744" strokeWidth=".12"/>)}
+      {[...Array(17)].map((_,i)=><line key={`h${i}`} x1="0" y1={i*20} x2="520" y2={i*20} stroke="#1a2744" strokeWidth=".12"/>)}
+
+      {/* Route lines */}
+      {activeSteps.length>1&&activeSteps.reduce((acc,s,i,arr)=>{
+        if(i===0)return acc;const p=arr[i-1];
+        const c1=CI.find(c=>c.n===p.loc),c2=CI.find(c=>c.n===s.loc);
+        if(!c1||!c2||c1.n===c2.n)return acc;
+        const x1=((c1.lng+180)/360)*520,y1=((90-c1.lat)/180)*320;
+        const x2=((c2.lng+180)/360)*520,y2=((90-c2.lat)/180)*320;
+        acc.push(<line key={`r${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s.ok?"#22c55e":"#ef4444"} strokeWidth=".6" strokeDasharray="3,2" opacity=".4"/>);
+        return acc;
+      },[])}
+
+      {/* Cities */}
+      {CI.map((c,i)=>{
+        const x=((c.lng+180)/360)*520,y=((90-c.lat)/180)*320;
+        const a=used.includes(c.n);
+        const isTarget=steps.length>0&&c.n===steps[0]?.location;
+        return(<g key={i}>
+          {a&&<circle cx={x} cy={y} r="10" fill={isTarget?"url(#rg)":"url(#ag)"}><animate attributeName="r" values="8;13;8" dur="2.5s" repeatCount="indefinite"/></circle>}
+          <circle cx={x} cy={y} r={a?3:1.3} fill={a?"#00f0ff":"#1a2744"}/>
+          {a&&<text x={x} y={y-7} textAnchor="middle" fill="#00f0ff" fontSize="4.5" fontFamily="'Noto Kufi Arabic'">{c.n}</text>}
+        </g>);
+      })}
+
+      {/* Animated agents during execution */}
+      {executing&&activeSteps.map((s,i)=>{
+        const city=CI.find(c=>c.n===s.loc);
+        if(!city)return null;
+        const x=((city.lng+180)/360)*520,y=((90-city.lat)/180)*320;
+        const done=typeof s.ok!=="undefined";
+        const active=i===curStep;
+        return(<g key={`ag${i}`}>
+          {active&&<>
+            <circle cx={x} cy={y} r="7" fill="none" stroke="#00f0ff" strokeWidth=".5" opacity=".6"><animate attributeName="r" values="5;12;5" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;.1;.6" dur="1.5s" repeatCount="indefinite"/></circle>
+            <circle cx={x} cy={y+1} r="2.5" fill="#00f0ff" filter="url(#gl)"><animate attributeName="opacity" values="1;.4;1" dur=".8s" repeatCount="indefinite"/></circle>
+            <text x={x} y={y+8} textAnchor="middle" fill="#fbbf24" fontSize="3.5" fontFamily="'Noto Kufi Arabic'">{s.ag}</text>
+          </>}
+          {done&&<circle cx={x} cy={y+1} r="2" fill={s.ok?"#22c55e":"#ef4444"}/>}
+        </g>);
+      })}
+
+      {/* Radar sweep during execution */}
+      {executing&&curStep>=0&&(()=>{
+        const cs=steps[curStep];const city=CI.find(c=>c.n===cs?.location);
+        if(!city)return null;
+        const x=((city.lng+180)/360)*520,y=((90-city.lat)/180)*320;
+        return(<g style={{transformOrigin:`${x}px ${y}px`,animation:"radarSweep 3s linear infinite"}}>
+          <line x1={x} y1={y} x2={x+18} y2={y-5} stroke="#00f0ff" strokeWidth=".4" opacity=".3"/>
+        </g>);
+      })()}
+    </svg>
+    {executing&&<div style={{position:"absolute",bottom:6,left:6,fontSize:8,color:"#00f0ff",animation:"blink 1s infinite"}}>● LIVE</div>}
+  </div>);
+};
+
+/* ═══════ MAIN APP ═══════ */
+function App(){
+  const[scr,setScr]=useState("splash");
+  const[gs,setGs]=useState({ag:null,en:null,ms:null,team:[],ph:"",sc:0,tl:0,bud:0,done:0,lv:1,log:[]});
+  const[sp,setSp]=useState(0);
+  const[selT,setSelT]=useState([]);
+  const[steps,setSteps]=useState([]);
+  const[eq,setEq]=useState([]);
+  const[vh,setVh]=useState([]);
+  const[exR,setExR]=useState([]);
+  const[cS,setCS]=useState(-1);
+  const[res,setRes]=useState(null);
+  const[dA,setDA]=useState(null);
+  const[nt,setNt]=useState(null);
+  const[paused,setPsd]=useState(false);
+  const[surp,setSurp]=useState([]);
+  const[briefOpen,setBriefOpen]=useState(false);
+  const[executing,setExec]=useState(false);
+  const eRef=useRef(null);const pRef=useRef(false);
+
+  const nf=(m,t="i")=>{setNt({m,t});setTimeout(()=>setNt(null),3e3)};
+
+  useEffect(()=>{if(scr==="splash"){setTimeout(()=>setSp(1),300);setTimeout(()=>setSp(2),1800);setTimeout(()=>setSp(3),3500);}},[scr]);
+
+  const pickAg=a=>{setDA(null);setGs(g=>({...g,ag:a,bud:a.bud,lv:Math.min(a.tier,3)}));setScr("hq")};
+  const startMs=(m,e)=>{setGs(g=>({...g,ms:m,en:e,ph:"team",tl:m.time,log:[]}));setSelT([]);setSteps([]);setEq([]);setVh([]);setExR([]);setCS(-1);setRes(null);setSurp([]);setExec(false);setScr("game")};
+
+  const addAg=sp=>{
+    if(selT.length>=6)return nf("الحد 6!","w");
+    if(selT.find(t=>t.specId===sp.id))return nf("موجود!","w");
+    setSelT(t=>[...t,{...sp,specId:sp.id,agentName:pick(ANAMES),codeName:pick(CNAMES),skill:rng(55,88)+(gs.ag?.tier||0)*2}]);
+  };
+  const buyEq=item=>{if(gs.bud<item.cost)return nf("ميزانية غير كافية!","w");if(eq.find(e=>e.id===item.id))return nf("تم!","w");setEq(e=>[...e,item]);setGs(g=>({...g,bud:g.bud-item.cost}));nf("✅ "+item.n,"ok")};
+  const buyVh=v=>{if(gs.bud<v.cost)return nf("غير كافية!","w");if(vh.find(x=>x.id===v.id))return nf("تم!","w");setVh(x=>[...x,v]);setGs(g=>({...g,bud:g.bud-v.cost}));nf("✅ "+v.n,"ok")};
+
+  const addStep=()=>setSteps(s=>[...s,{id:s.length+1,group:1,agent:"",action:"",location:"",subLocation:"",objective:"",time:"02:00",relation:"prev",linkedTo:""}]);
+  const upStep=(i,f,v)=>setSteps(s=>s.map((x,j)=>{
+    if(j!==i)return x;
+    const up={...x,[f]:v};
+    // Reset objective when action changes (objectives depend on action)
+    if(f==="action"&&v!==x.action)up.objective="";
+    return up;
+  }));
+  const rmStep=i=>setSteps(s=>s.filter((_,j)=>j!==i).map((x,j)=>({...x,id:j+1})));
+
+  const runExec=()=>{
+    if(steps.length<2)return nf("خطوتين!","w");
+    if(steps.find(s=>!s.agent||!s.action||!s.location))return nf("أكمل الحقول!","w");
+    setGs(g=>({...g,ph:"exec"}));setExec(true);nf("⚡ التنفيذ...","ok");
+    const vr=validate(steps,selT,eq,vh,gs.ms,gs.ag,gs.en);
+    let i=0;pRef.current=false;
+    const go=()=>{
+      if(pRef.current){eRef.current=setTimeout(go,500);return;}
+      if(i>=vr.length){setExec(false);calcRes(vr);return;}
+      setCS(i);const r=vr[i];
+      if(Math.random()<.18){const ev=pick(SURP);setSurp(s=>[...s,{...ev,step:i+1}]);
+        if(ev.eff==="fail"&&r.ok){r.ok=false;r.sc=Math.max(0,r.sc-20);r.fails=[...(r.fails||[]),ev.d];}
+        if(ev.eff==="bonus"&&!r.ok&&r.sc>35){r.ok=true;r.sc=Math.min(100,r.sc+20);r.reasons=[...(r.reasons||[]),ev.d];}
+        setGs(g=>({...g,log:[...g.log,{m:`🎲 ${ev.n}: ${ev.d}`,t:new Date().toLocaleTimeString("ar-EG")}]}));
+      }
+      setExR(p=>[...p,r]);
+      setGs(g=>({...g,log:[...g.log,{m:`${r.ok?"✅":"❌"} "${r.ag}" ${r.act} — ${r.loc}${r.subLoc?` (${r.subLoc})`:""} [${r.sc}/100]`,t:new Date().toLocaleTimeString("ar-EG")}],tl:Math.max(0,g.tl-rng(8,14))}));
+      i++;eRef.current=setTimeout(go,2200);
+    };
+    eRef.current=setTimeout(go,1e3);
+  };
+
+  const toggleP=()=>{pRef.current=!pRef.current;setPsd(!paused);
+    if(pRef.current){nf("⏸ إيقاف (−15s)","w");setGs(g=>({...g,tl:Math.max(0,g.tl-15)}));}
+    else nf("▶ استئناف","ok");
+  };
+
+  const calcRes=vr=>{
+    const ok=vr.filter(r=>r.ok).length,tot=vr.length,ratio=tot?ok/tot:0;
+    const sc=vr.reduce((a,r)=>a+r.pts,0)+Math.floor((gs.ag?.pw||50)/5);
+    let v,vc;if(ratio>=.8){v="🏆 نجاح باهر";vc="#22c55e";}else if(ratio>=.5){v="⚡ نجاح جزئي";vc="#eab308";}else{v="💀 فشل";vc="#ef4444";}
+    const bc=ratio>=.5?rng(40,120):-rng(20,60);
+    setRes({v,vc,ratio,ok,tot,sc,bc,det:vr});
+    setGs(g=>({...g,ph:"res",sc:g.sc+sc,bud:g.bud+bc,done:g.done+1,lv:Math.min(10,g.lv+(ratio>=.8?1:0))}));
+  };
+
+  const toHQ=()=>{clearTimeout(eRef.current);setScr("hq");setGs(g=>({...g,ph:"",ms:null,en:null}));setSteps([]);setSelT([]);setExR([]);setCS(-1);setRes(null);setEq([]);setVh([]);setSurp([]);setExec(false)};
+
+  /* SPLASH */
+  if(scr==="splash")return(
+  <div className="g" style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",position:"relative"}}>
+    <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at 50% 30%,#0a1628,#020617 70%)"}}/>
+    {[...Array(45)].map((_,i)=><div key={i} style={{position:"absolute",width:rng(1,2),height:rng(1,2),background:"#fff",borderRadius:"50%",opacity:Math.random()*.35,left:`${Math.random()*100}%`,top:`${Math.random()*100}%`,animation:`twinkle ${2+Math.random()*3}s infinite`}}/>)}
+    <div style={{position:"relative",zIndex:2,textAlign:"center"}}>
+      {sp>=1&&<div style={{animation:"fadeUp .7s ease both"}}><div style={{fontSize:10,letterSpacing:8,color:"#334155",fontFamily:"'Orbitron'"}}>INWIG SYSTEMS PRESENTS</div></div>}
+      {sp>=2&&<div style={{animation:"fadeUp .9s ease both",marginTop:24}}>
+        <h1 style={{fontSize:48,fontWeight:900,fontFamily:"'Orbitron'",background:"linear-gradient(135deg,#00f0ff,#0ea5e9,#7c3aed)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:3}}>BEAT'M ALL</h1>
+        <div style={{fontSize:16,color:"#7c3aed",letterSpacing:10,fontFamily:"'Orbitron'"}}>F U S I O N</div>
+        <div style={{fontSize:9,color:"#334155",fontFamily:"'Orbitron'",marginTop:3}}>V 4 . 0</div>
+        <div style={{width:180,height:2,background:"linear-gradient(90deg,transparent,#00f0ff,#7c3aed,transparent)",margin:"16px auto"}}/>
+        <p style={{color:"#475569",fontSize:11}}>المحاكاة الاستخباراتية الاستراتيجية</p>
+      </div>}
+      {sp>=3&&<div style={{marginTop:32,animation:"fadeUp .6s ease both"}}><Btn onClick={()=>setScr("sel")} st={{fontSize:14,padding:"11px 40px",borderRadius:9}}>⚡ ابدأ</Btn></div>}
+    </div>
+  </div>);
+
+  /* AGENCY SELECT */
+  if(scr==="sel")return(
+  <div className="g" style={{minHeight:"100vh",background:"linear-gradient(135deg,#020617,#0a0f1e)",padding:16,overflow:"auto"}}>
+    <Notif n={nt}/>
+    <div style={{maxWidth:1100,margin:"0 auto"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}><NavBtn label="الرئيسية" onClick={()=>setScr("splash")}/><h1 style={{fontSize:18,flex:1}}>🏛️ اختر جهازك</h1></div>
+      {dA&&<div style={{position:"fixed",inset:0,background:"#000c",zIndex:100,display:"flex",alignItems:"center",justifyContent:"center",padding:12}} onClick={()=>setDA(null)}>
+        <div onClick={e=>e.stopPropagation()} style={{background:"#0a0f1e",border:`2px solid ${dA.c}`,borderRadius:12,padding:20,maxWidth:440,width:"100%",animation:"fadeUp .2s ease"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}><span style={{fontSize:36}}>{dA.flag}</span><div><h2 style={{margin:0,fontSize:16}}>{dA.name}</h2><span style={{color:dA.ac,fontSize:10,fontFamily:"'Orbitron'"}}>TIER {dA.tier} — {dA.en}</span></div></div>
+          <p style={{color:"#94a3b8",fontSize:10,lineHeight:1.8,marginBottom:14}}>{dA.d}</p>
+          <Bar l="القوة" v={dA.pw} c="#ef4444"/><Bar l="الاستخبارات" v={dA.intel} c="#0ea5e9"/><Bar l="التكنولوجيا" v={dA.tech} c="#8b5cf6"/><Bar l="التخفي" v={dA.st} c="#22c55e"/>
+          <div style={{display:"flex",gap:6,marginTop:12}}><Btn c={dA.ac} onClick={()=>pickAg(dA)} st={{flex:1}}>⚡ اختيار</Btn><Btn gh c="#475569" onClick={()=>setDA(null)}>✕</Btn></div>
+        </div>
+      </div>}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:10}}>
+        {AG.map((a,i)=><div key={a.id} onClick={()=>setDA(a)} style={{background:`#0a0f1e`,border:`1px solid ${a.tier>=10?a.c+"66":"#1a2744"}`,borderRadius:8,padding:12,cursor:"pointer",animation:`fadeUp .25s ease ${i*.02}s both`,position:"relative"}}>
+          {a.tier>=10&&<div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${a.c},transparent)`}}/>}
+          {a.tier>=10&&<div style={{position:"absolute",top:4,left:4,background:a.c,color:"#fff",fontSize:6,padding:"1px 6px",borderRadius:6,fontWeight:800,fontFamily:"'Orbitron'"}}>★ ELITE</div>}
+          <div style={{display:"flex",alignItems:"center",gap:6,marginTop:a.tier>=10?4:0}}><span style={{fontSize:24}}>{a.flag}</span><div><div style={{fontSize:12,fontWeight:700}}>{a.en}</div><div style={{fontSize:8,color:"#475569"}}>{a.country}</div></div></div>
+          <div style={{marginTop:6}}><Bar l="القوة" v={a.pw} c={a.ac} t/></div>
+        </div>)}
+      </div>
+    </div>
+  </div>);
+
+  /* HQ */
+  if(scr==="hq")return(
+  <div className="g" style={{minHeight:"100vh",background:"linear-gradient(135deg,#020617,#0a0f1e)",padding:14,overflow:"auto"}}>
+    <Notif n={nt}/>
+    <div style={{maxWidth:1100,margin:"0 auto"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:8}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}><NavBtn label="تغيير جهاز" onClick={()=>setScr("sel")}/><span style={{fontSize:28}}>{gs.ag?.flag}</span><div><h1 style={{margin:0,fontSize:16}}>مركز القيادة</h1><span style={{color:gs.ag?.ac,fontSize:10}}>{gs.ag?.en}</span></div></div>
+        <div style={{display:"flex",gap:8}}>
+          {[{i:"🏆",l:"نقاط",v:gs.sc},{i:"💰",l:"ميزانية",v:gs.bud+"M"},{i:"⭐",l:"مستوى",v:gs.lv},{i:"📋",l:"عمليات",v:gs.done}].map((s,i)=>
+          <div key={i} style={{textAlign:"center",padding:"4px 10px",background:"#080e1c",borderRadius:6,border:"1px solid #1a2744"}}><div style={{fontSize:12}}>{s.i}</div><div style={{fontSize:11,fontWeight:800}}>{s.v}</div><div style={{fontSize:7,color:"#475569"}}>{s.l}</div></div>)}
+        </div>
+      </div>
+      <Pnl title="العمليات" icon="🎯" style={{marginBottom:14}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:10}}>
+          {MS.map((m,i)=>{const enemies=AG.filter(a=>a.id!==gs.ag?.id);const en=enemies[i%enemies.length];return(
+          <div key={i} style={{background:"#080e1c",border:"1px solid #1a2744",borderRadius:8,padding:12,animation:`fadeUp .25s ease ${i*.03}s both`}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}><h4 style={{margin:0,fontSize:11}}>{m.ic} {m.name}</h4><span style={{fontSize:7,padding:"1px 5px",borderRadius:4,background:m.diff>=4?"#7f1d1d":"#78350f",color:"#fbbf24"}}>{"★".repeat(m.diff)}</span></div>
+            <div style={{fontSize:8,color:"#0ea5e9",marginBottom:3}}>{m.type} | ضد {en?.flag} {en?.en} | 📍 {m.tgtCity}</div>
+            <p style={{fontSize:9,color:"#475569",lineHeight:1.5,marginBottom:6}}>{m.desc}</p>
+            <div style={{fontSize:8,color:"#7c3aed",marginBottom:6}}>مطلوب: {m.reqAct.join("، ")}</div>
+            {/* Intel preview */}
+            <div style={{fontSize:8,color:"#334155",marginBottom:6,padding:6,background:"#0a0f1e",borderRadius:4,border:"1px solid #1a2744"}}>
+              <span style={{color:"#eab308"}}>🔍 معلومات استخباراتية:</span> {m.intel.targets.length} أهداف بشرية | {m.intel.locations.length} مواقع | {m.intel.facilities.length} منشآت
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{fontSize:8,color:"#334155"}}>⏱️ {m.time}s</span><Btn sm onClick={()=>startMs(m,en)}>▶ ابدأ</Btn></div>
+          </div>);})}
+        </div>
+      </Pnl>
+      <Pnl title="الخريطة" icon="🌍"><LiveMap/></Pnl>
+    </div>
+  </div>);
+
+  /* GAME */
+  if(scr==="game"){
+    const ph=gs.ph;
+    const intel=gs.ms?.intel||{};
+    return(
+    <div className="g" style={{minHeight:"100vh",background:"linear-gradient(135deg,#020617,#0a0f1e)",padding:10,overflow:"auto"}}>
+      <Notif n={nt}/>
+      <div style={{maxWidth:1200,margin:"0 auto"}}>
+        {/* HEADER */}
+        <div style={{background:"#080e1c",border:"1px solid #1a2744",borderRadius:8,padding:10,marginBottom:10,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:6}}>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <NavBtn label="القيادة" onClick={toHQ}/>
+            <div><h2 style={{margin:0,fontSize:13}}>{gs.ms?.ic} {gs.ms?.name}</h2><div style={{fontSize:9,color:"#475569"}}>{gs.ag?.flag} {gs.ag?.en} ⚔️ {gs.en?.flag} {gs.en?.en} — 📍 {gs.ms?.tgtCity}</div></div>
+          </div>
+          <div style={{display:"flex",gap:6}}>
+            <div style={{textAlign:"center",padding:"3px 8px",background:"#0a0f1e",borderRadius:5,border:"1px solid #1a2744"}}><div style={{fontSize:7,color:"#475569"}}>مرحلة</div><div style={{fontSize:9,color:"#00f0ff",fontWeight:700}}>{ph==="team"?"🧑‍🤝‍🧑":ph==="market"?"🛒":ph==="plan"?"📋":ph==="exec"?"⚡":"📊"}</div></div>
+            <div style={{textAlign:"center",padding:"3px 8px",background:"#0a0f1e",borderRadius:5,border:`1px solid ${gs.tl<60?"#ef4444":"#1a2744"}`}}><div style={{fontSize:7,color:"#475569"}}>وقت</div><div style={{fontSize:9,color:gs.tl<60?"#ef4444":"#22c55e",fontWeight:700,fontFamily:"'Orbitron'"}}>{gs.tl}s</div></div>
+            <div style={{textAlign:"center",padding:"3px 8px",background:"#0a0f1e",borderRadius:5}}><div style={{fontSize:7,color:"#475569"}}>💰</div><div style={{fontSize:9,color:"#eab308",fontWeight:700}}>{gs.bud}M</div></div>
+          </div>
+        </div>
+
+        {/* BRIEFING BUTTON - always visible */}
+        {gs.ms?.intel&&ph!=="res"&&<div style={{marginBottom:10}}>
+          <Btn sm c="#eab308" onClick={()=>setBriefOpen(!briefOpen)} st={{width:"100%"}}>{briefOpen?"▲ إخفاء الإحاطة الاستخباراتية":"▼ 📋 عرض الإحاطة الاستخباراتية — أهداف، مواقع، منشآت، ملاحظات"}</Btn>
+          {briefOpen&&<div style={{background:"#080e1c",border:"1px solid #eab30844",borderRadius:8,padding:14,marginTop:6,animation:"fadeUp .2s ease"}}>
+            <h4 style={{fontSize:11,color:"#eab308",marginBottom:10}}>📋 الإحاطة الاستخباراتية — {gs.ms?.name}</h4>
+            {/* Targets */}
+            <div style={{marginBottom:10}}><h5 style={{fontSize:10,color:"#ef4444",marginBottom:6}}>🎯 الأهداف البشرية ({intel.targets?.length||0})</h5>
+              {(intel.targets||[]).map((t,i)=><div key={i} style={{background:"#0a0f1e",borderRadius:6,padding:8,marginBottom:6,border:"1px solid #1a2744"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{fontSize:10,color:"#e2e8f0",fontWeight:700}}>{t.name} — <span style={{color:"#ef4444"}}>{t.role}</span></div>{t.city&&<span style={{fontSize:8,padding:"1px 8px",background:"#0c4a6e",borderRadius:10,color:"#38bdf8",fontWeight:700,flexShrink:0}}>🏙️ {t.city}</span>}</div>
+                <div style={{fontSize:9,color:"#64748b",marginTop:2}}>📍 {t.city?`[${t.city}] `:""}{t.loc}</div>
+                <div style={{fontSize:9,color:"#64748b"}}>🕐 {t.schedule}</div>
+                <div style={{fontSize:9,color:"#eab308"}}>⚠️ نقطة ضعف: {t.weakness}</div>
+              </div>)}
+            </div>
+            {/* Locations */}
+            <div style={{marginBottom:10}}><h5 style={{fontSize:10,color:"#0ea5e9",marginBottom:6}}>📍 المواقع ({intel.locations?.length||0})</h5>
+              {(intel.locations||[]).map((l,i)=><div key={i} style={{background:"#0a0f1e",borderRadius:6,padding:8,marginBottom:6,border:"1px solid #1a2744"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{fontSize:10,color:"#e2e8f0",fontWeight:700}}>{l.name} — <span style={{color:"#0ea5e9"}}>{l.type}</span></div>{l.city&&<span style={{fontSize:8,padding:"1px 8px",background:"#0c4a6e",borderRadius:10,color:"#38bdf8",fontWeight:700,flexShrink:0}}>🏙️ {l.city}</span>}</div>
+                <div style={{fontSize:9,color:"#64748b"}}>🔒 الأمن: {l.security}</div>
+                <div style={{fontSize:9,color:"#22c55e"}}>🚪 نقطة الدخول: {l.entry}</div>
+                {l.floor&&<div style={{fontSize:9,color:"#64748b"}}>🏢 {l.floor}</div>}
+              </div>)}
+            </div>
+            {/* Facilities */}
+            {(intel.facilities||[]).length>0&&<div style={{marginBottom:10}}><h5 style={{fontSize:10,color:"#8b5cf6",marginBottom:6}}>🏭 المنشآت والأهداف ({intel.facilities?.length||0})</h5>
+              {intel.facilities.map((f,i)=><div key={i} style={{background:"#0a0f1e",borderRadius:6,padding:8,marginBottom:6,border:"1px solid #1a2744"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{fontSize:10,color:"#e2e8f0",fontWeight:700}}>{f.name} — <span style={{color:"#8b5cf6"}}>{f.type}</span></div>{f.city&&<span style={{fontSize:8,padding:"1px 8px",background:"#0c4a6e",borderRadius:10,color:"#38bdf8",fontWeight:700,flexShrink:0}}>🏙️ {f.city}</span>}</div>
+                <div style={{fontSize:9,color:"#64748b"}}>📍 {f.city?`[${f.city}] `:""}{f.loc}</div>
+                <div style={{fontSize:9,color:"#94a3b8"}}>{f.desc}</div>
+              </div>)}
+            </div>}
+            {/* Notes */}
+            {intel.notes&&<div style={{background:"#1a274422",borderRadius:6,padding:8,border:"1px solid #eab30833"}}><div style={{fontSize:10,color:"#eab308",fontWeight:700,marginBottom:4}}>📝 ملاحظات المحلل:</div><div style={{fontSize:10,color:"#94a3b8",lineHeight:1.8}}>{intel.notes}</div></div>}
+          </div>}
+        </div>}
+
+        {/* TEAM */}
+        {ph==="team"&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+          <Pnl title="التخصصات" icon="🧑‍💼"><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:5}}>{SP.map(s=>{const has=selT.find(t=>t.specId===s.id);return(
+            <div key={s.id} onClick={()=>addAg(s)} style={{background:has?"#064e3b0a":"#080e1c",border:`1px solid ${has?"#22c55e33":"#1a2744"}`,borderRadius:6,padding:6,cursor:"pointer"}}>
+              <span style={{fontSize:16}}>{s.ic}</span><div style={{fontSize:9,fontWeight:600}}>{s.n}</div><div style={{fontSize:7,color:"#475569"}}>{s.d}</div>
+            </div>);})}</div></Pnl>
+          <Pnl title={`الفريق (${selT.length}/6)`} icon="👥" glow="#0ea5e9">
+            {selT.length===0?<div style={{textAlign:"center",padding:24,color:"#334155",fontSize:10}}>اختر التخصصات</div>:
+            selT.map((t,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:6,background:"#080e1c",borderRadius:6,padding:8,border:"1px solid #1a2744",marginBottom:4}}>
+              <span style={{fontSize:18}}>{t.ic}</span><div style={{flex:1}}><div style={{fontSize:10}}>{t.agentName} <span style={{color:"#00f0ff"}}>"{t.codeName}"</span></div><div style={{fontSize:8,color:"#475569"}}>{t.n} — {t.skill}%</div></div>
+              <button onClick={()=>setSelT(x=>x.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"#ef4444",fontSize:12,cursor:"pointer"}}>✕</button>
+            </div>)}
+            <div style={{marginTop:10,textAlign:"center"}}><Btn c="#22c55e" onClick={()=>{if(selT.length<2)return nf("عنصرين!","w");setGs(g=>({...g,team:selT,ph:"market"}))}} dis={selT.length<2}>✅ تأكيد → التجهيز</Btn></div>
+          </Pnl>
+        </div>}
+
+        {/* MARKET */}
+        {ph==="market"&&<div>
+          <div style={{display:"flex",gap:6,marginBottom:10}}><NavBtn label="الفريق" onClick={()=>setGs(g=>({...g,ph:"team"}))}/></div>
+          <div style={{display:"grid",gridTemplateColumns:"3fr 2fr",gap:10,marginBottom:10}}>
+            <Pnl title="🛒 المعدات والأدوات" icon="🧰"><div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:5,maxHeight:320,overflowY:"auto"}}>
+              {EQ.map(e=>{const own=eq.find(x=>x.id===e.id);return(
+              <div key={e.id} onClick={()=>!own&&buyEq(e)} style={{background:own?"#064e3b08":"#080e1c",border:`1px solid ${own?"#22c55e22":"#1a2744"}`,borderRadius:5,padding:6,cursor:own?"default":"pointer",textAlign:"center"}}>
+                <span style={{fontSize:14}}>{e.ic}</span><div style={{fontSize:8,fontWeight:600,marginTop:1}}>{e.n}</div>
+                <div style={{fontSize:7,color:own?"#22c55e":"#eab308"}}>{own?"✓":"💰"+e.cost}</div>
+              </div>);})}
+            </div></Pnl>
+            <Pnl title="🚗 المركبات" icon="🏎️"><div style={{display:"flex",flexDirection:"column",gap:5}}>
+              {VH.map(v=>{const own=vh.find(x=>x.id===v.id);return(
+              <div key={v.id} onClick={()=>!own&&buyVh(v)} style={{background:own?"#064e3b08":"#080e1c",border:`1px solid ${own?"#22c55e22":"#1a2744"}`,borderRadius:5,padding:8,cursor:own?"default":"pointer",display:"flex",alignItems:"center",gap:8}}>
+                <span style={{fontSize:22}}>{v.ic}</span><div style={{flex:1}}><div style={{fontSize:10,fontWeight:600}}>{v.n}</div><Bar l="سرعة" v={v.spd} max={10} c="#0ea5e9" t/></div>
+                <span style={{fontSize:9,color:own?"#22c55e":"#eab308"}}>{own?"✓":"💰"+v.cost}</span>
+              </div>);})}
+            </div></Pnl>
+          </div>
+          <div style={{textAlign:"center"}}><Btn c="#22c55e" onClick={()=>setGs(g=>({...g,ph:"plan"}))}>📋 انتقل للتخطيط</Btn></div>
+        </div>}
+
+        {/* PLANNING */}
+        {ph==="plan"&&<div>
+          <div style={{display:"flex",gap:6,marginBottom:8}}><NavBtn label="التجهيز" onClick={()=>setGs(g=>({...g,ph:"market"}))}/></div>
+          <div style={{display:"grid",gridTemplateColumns:"6fr 2fr",gap:10}}>
+            <Pnl title="جدول الخطة" icon="📋" glow="#7c3aed">
+              <div style={{display:"flex",gap:6,marginBottom:8,alignItems:"center",flexWrap:"wrap"}}>
+                <Btn sm c="#7c3aed" onClick={addStep}>+ خطوة</Btn>
+                <span style={{fontSize:8,color:"#475569"}}>{steps.length} خطوات | هدف: 📍 {gs.ms?.tgtCity}</span>
+              </div>
+              {steps.length===0?<div style={{textAlign:"center",padding:20,color:"#334155",fontSize:10}}>أضف خطوات — اقرأ الإحاطة أولاً!</div>:
+              <div style={{overflowX:"auto"}}>
+                <table style={{width:"100%",borderCollapse:"collapse",fontSize:9}}>
+                  <thead><tr style={{borderBottom:"2px solid #1a2744"}}>{["#","مج","العنصر","الفعل","الموقع","الموقع الدقيق","التوقيت","السبب/الهدف","العلاقة","ربط",""].map((h,i)=><th key={i} style={{padding:"5px 2px",color:"#475569",textAlign:"right",fontWeight:700,whiteSpace:"nowrap",fontSize:8}}>{h}</th>)}</tr></thead>
+                  <tbody>{steps.map((s,i)=>{
+                    const ad=AC.find(a=>a.n===s.action);const ag=selT.find(t=>t.codeName===s.agent);
+                    const specOk=ag&&ad?(ad.rq||[]).includes(ag.specId):!s.agent;
+                    const me=ad?(ad.eq||[]).filter(r=>!eq.find(e=>e.n===r)):[];
+                    const needVeh=ad?.needVeh&&vh.length===0;
+                    const warn=!specOk||me.length>0||needVeh;
+                    return(
+                    <tr key={i} style={{borderBottom:"1px solid #0a0f1e",background:warn?"#7f1d1d06":"transparent"}}>
+                      <td style={{padding:"4px 2px",color:"#00f0ff",fontWeight:800,fontFamily:"'Orbitron'",fontSize:9}}>{s.id}</td>
+                      <td><select value={s.group} onChange={e=>upStep(i,"group",e.target.value)}>{[1,2,3,4,5].map(g=><option key={g} value={g}>{g}</option>)}</select></td>
+                      <td><select value={s.agent} onChange={e=>upStep(i,"agent",e.target.value)} style={{borderColor:!specOk&&s.agent?"#ef4444":undefined}}><option value="">—</option>{selT.map(t=><option key={t.codeName} value={t.codeName}>{t.ic} {t.codeName}</option>)}</select></td>
+                      <td><select value={s.action} onChange={e=>upStep(i,"action",e.target.value)}><option value="">—</option>{AC.map(a=><option key={a.n} value={a.n}>{a.n}</option>)}</select></td>
+                      <td><select value={s.location} onChange={e=>upStep(i,"location",e.target.value)}><option value="">—</option>{CI.map(c=><option key={c.n} value={c.n}>{c.n}</option>)}</select></td>
+                      <td>{(()=>{const sl=getSubLocations(gs.ms);return(<select value={s.subLocation||""} onChange={e=>upStep(i,"subLocation",e.target.value)} style={{minWidth:110,maxWidth:150}}><option value="">—</option>{sl.map((o,k)=><option key={k} value={o.n}>{o.ic} [{o.city}] {o.n}</option>)}</select>);})()}</td>
+                      <td><input type="time" value={s.time} onChange={e=>upStep(i,"time",e.target.value)} style={{width:72}}/></td>
+                      <td>{(()=>{const ob=getObjectives(gs.ms,s.action,s.subLocation);return(<select value={s.objective||""} onChange={e=>upStep(i,"objective",e.target.value)} style={{minWidth:120,maxWidth:160}}><option value="">—</option>{ob.map((o,k)=><option key={k} value={o}>{o}</option>)}</select>);})()}</td>
+                      <td><select value={s.relation} onChange={e=>upStep(i,"relation",e.target.value)}>{RL.map(r=><option key={r.id} value={r.id}>{r.ic} {r.n}</option>)}</select></td>
+                      <td><select value={s.linkedTo} onChange={e=>upStep(i,"linkedTo",e.target.value)}><option value="">—</option>{steps.filter(x=>x.id!==s.id).map(x=><option key={x.id} value={x.id}>{x.id}</option>)}</select></td>
+                      <td><button onClick={()=>rmStep(i)} style={{background:"none",border:"none",color:"#ef444466",cursor:"pointer",fontSize:11}}>🗑️</button></td>
+                    </tr>);})}</tbody>
+                </table>
+              </div>}
+              {/* Inline warnings */}
+              {steps.map((s,i)=>{const ad=AC.find(a=>a.n===s.action);const ag=selT.find(t=>t.codeName===s.agent);const w=[];
+                if(ad&&ag&&!(ad.rq||[]).includes(ag.specId))w.push(`⚠️ ${s.id}: تخصص غير مناسب`);
+                if(ad){const me=(ad.eq||[]).filter(r=>!eq.find(e=>e.n===r));if(me.length)w.push(`⚠️ ${s.id}: ينقص: ${me.join('، ')}`);}
+                if(ad?.needVeh&&vh.length===0)w.push(`⚠️ ${s.id}: يحتاج مركبة!`);
+                if(s.subLocation&&s.location){const slOpts=getSubLocations(gs.ms);const m=slOpts.find(o=>o.n===s.subLocation);if(m&&m.city&&m.city!==s.location)w.push(`⛔ ${s.id}: "${s.subLocation}" في ${m.city} وليس ${s.location}!`);}
+                return w.map((x,j)=><div key={`${i}${j}`} style={{fontSize:8,color:x.startsWith("⛔")?"#ef4444":"#fbbf24",padding:"1px 0"}}>{x}</div>);
+              })}
+              <div style={{marginTop:10,display:"flex",gap:6,justifyContent:"center"}}><Btn c="#22c55e" onClick={runExec} dis={steps.length<2}>⚡ تنفيذ</Btn></div>
+            </Pnl>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              <Pnl title="الفريق" icon="👥">{selT.map((t,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:4,padding:"3px 0",borderBottom:"1px solid #0a0f1e"}}><span style={{fontSize:12}}>{t.ic}</span><div><div style={{fontSize:9}}>"{t.codeName}" — {t.skill}%</div></div></div>)}</Pnl>
+              <Pnl title="التجهيزات" icon="🧰"><div style={{display:"flex",gap:2,flexWrap:"wrap"}}>{eq.map(e=><span key={e.id} style={{fontSize:7,padding:"1px 4px",background:"#064e3b",borderRadius:3,color:"#86efac"}}>{e.ic}{e.n}</span>)}{vh.map(v=><span key={v.id} style={{fontSize:7,padding:"1px 4px",background:"#1e3a5f",borderRadius:3,color:"#93c5fd"}}>{v.ic}{v.n}</span>)}{eq.length+vh.length===0&&<span style={{fontSize:8,color:"#334155"}}>لا تجهيزات</span>}</div></Pnl>
+              <Pnl title="الخريطة" icon="🗺️"><LiveMap steps={steps}/></Pnl>
+            </div>
+          </div>
+        </div>}
+
+        {/* EXECUTION */}
+        {ph==="exec"&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+          <Pnl title="التنفيذ" icon="⚡" glow="#ef4444">
+            <div style={{marginBottom:6,textAlign:"center"}}><Btn sm c={paused?"#22c55e":"#eab308"} onClick={toggleP}>{paused?"▶ استئناف":"⏸ إيقاف (−15s)"}</Btn></div>
+            {steps.map((s,i)=>{const r=exR.find(x=>x.sid===s.id);const cur=i===cS;return(
+            <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:8,borderBottom:"1px solid #0a0f1e",borderRight:cur?"3px solid #00f0ff":r?.ok?"3px solid #22c55e":r?"3px solid #ef4444":"3px solid transparent",transition:"all .3s"}}>
+              <div style={{width:22,height:22,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,background:r?.ok?"#065f46":r?"#7f1d1d":cur?"#0c4a6e":"#080e1c",border:`1px solid ${r?.ok?"#22c55e":r?"#ef4444":cur?"#00f0ff":"#1a2744"}`,flexShrink:0}}>
+                {r?.ok?"✅":r?"❌":cur?<span style={{animation:"spin 1s linear infinite"}}>⏳</span>:s.id}</div>
+              <div style={{flex:1,minWidth:0}}><div style={{fontSize:10}}>{s.agent} → {s.action}</div><div style={{fontSize:8,color:"#475569"}}>📍 {s.location}{s.subLocation?` — ${s.subLocation}`:""}</div>
+                {s.objective&&<div style={{fontSize:8,color:"#7c3aed"}}>🎯 {s.objective}</div>}
+                {r&&r.fails?.length>0&&!r.ok&&<div style={{fontSize:8,color:"#fca5a5",marginTop:1}}>{r.fails[0]}</div>}
+                {r&&r.ok&&r.reasons?.length>0&&<div style={{fontSize:8,color:"#86efac",marginTop:1}}>{r.reasons[0]}</div>}
+              </div>
+              {r&&<span style={{fontSize:9,color:r.ok?"#22c55e":"#ef4444",fontWeight:700,fontFamily:"'Orbitron'",flexShrink:0}}>{r.ok?`+${r.pts}`:"✗"}</span>}
+            </div>);})}
+          </Pnl>
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <Pnl title="🗺️ الخريطة الحية" icon="📡"><LiveMap steps={steps} execRes={exR} curStep={cS} executing={executing}/></Pnl>
+            {surp.length>0&&<Pnl title="🎲 أحداث مفاجئة" icon="⚡" glow="#eab308">{surp.map((s,i)=><div key={i} style={{fontSize:9,color:s.pen>0?"#86efac":"#fca5a5",padding:"3px 0",borderBottom:"1px solid #0a0f1e"}}>{s.n} (خطوة {s.step}): {s.d}</div>)}</Pnl>}
+            <Pnl title="البث" icon="📡"><div style={{maxHeight:160,overflowY:"auto"}}>{gs.log.slice().reverse().map((l,i)=><div key={i} style={{fontSize:9,color:"#94a3b8",padding:"3px 0",borderBottom:"1px solid #0a0f1e"}}><span style={{color:"#334155",fontSize:7,marginLeft:3}}>{l.t}</span> {l.m}</div>)}</div></Pnl>
+          </div>
+        </div>}
+
+        {/* RESULTS */}
+        {ph==="res"&&res&&(()=>{
+          const narr = genNarrative(res, gs.ms, gs.ag, gs.en, steps, surp, selT);
+          return(
+          <div style={{animation:"fadeUp .4s ease"}}>
+          <Pnl glow={res.vc} style={{textAlign:"center",marginBottom:14}}>
+            <div style={{fontSize:42,animation:"float 2s ease-in-out infinite"}}>{res.v.split(" ")[0]}</div>
+            <h2 style={{fontSize:24,color:res.vc,margin:"0 0 4px",fontWeight:900}}>{res.v.split(" ").slice(1).join(" ")}</h2>
+            <p style={{color:"#475569",fontSize:11}}>{gs.ms?.name}</p>
+            <div style={{display:"flex",justifyContent:"center",gap:20,marginTop:16,flexWrap:"wrap"}}>
+              {[{l:"نسبة",v:`${Math.round(res.ratio*100)}%`,c:res.vc},{l:"ناجحة",v:`${res.ok}/${res.tot}`,c:"#0ea5e9"},{l:"نقاط",v:`+${res.sc}`,c:"#eab308"},{l:"ميزانية",v:`${res.bc>0?"+":""}${res.bc}M`,c:res.bc>0?"#22c55e":"#ef4444"}].map((s,i)=>
+              <div key={i}><div style={{fontSize:20,fontWeight:900,color:s.c,fontFamily:"'Orbitron'"}}>{s.v}</div><div style={{fontSize:8,color:"#475569"}}>{s.l}</div></div>)}
+            </div>
+          </Pnl>
+
+          {/* ═══ GRAND OPERATIONS MAP ═══ */}
+          <Pnl title="🗺️ خريطة العمليات التفصيلية" icon="🌍" glow="#00f0ff" style={{marginBottom:14}}>
+            <div style={{fontSize:9,color:"#475569",marginBottom:8,textAlign:"center"}}>خريطة تفاعلية تعرض مسار العملية بالكامل — حرّك المؤشر فوق المدن لمزيد من التفاصيل</div>
+            <ResultsMap steps={steps} execRes={res.det} mission={gs.ms} playerAg={gs.ag} enemyAg={gs.en}/>
+            
+            {/* Step summary strip under map */}
+            <div style={{display:"flex",gap:4,marginTop:10,overflowX:"auto",padding:"4px 0"}}>
+              {res.det.map((r,i)=>(
+                <div key={i} style={{flexShrink:0,padding:"4px 10px",borderRadius:6,background:r.ok?"#065f4622":"#7f1d1d22",border:`1px solid ${r.ok?"#22c55e33":"#ef444433"}`,display:"flex",alignItems:"center",gap:4,animation:`fadeR .2s ease ${i*0.05}s both`}}>
+                  <span style={{fontSize:10}}>{r.ok?"✅":"❌"}</span>
+                  <div>
+                    <div style={{fontSize:8,color:r.ok?"#86efac":"#fca5a5",fontWeight:600}}>{r.ag}</div>
+                    <div style={{fontSize:7,color:"#475569"}}>{r.act} — {r.loc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Pnl>
+
+          {/* ═══ LITERARY NARRATIVE REPORT ═══ */}
+          <Pnl title="📖 السردية الروائية — التقرير الميداني السرّي" icon="🎬" glow="#7c3aed" style={{marginBottom:14}}>
+            <div style={{background:"linear-gradient(145deg,#040a14,#080e1c)",borderRadius:8,padding:16,border:"1px solid #7c3aed22"}}>
+              
+              {/* Narrative header */}
+              <div style={{textAlign:"center",marginBottom:20,padding:12,background:"#0a0f1e",borderRadius:8,border:"1px solid #1a2744"}}>
+                <div style={{fontSize:7,color:"#7c3aed",fontFamily:"'Orbitron'",letterSpacing:4,marginBottom:4}}>CLASSIFIED — TOP SECRET</div>
+                <div style={{fontSize:14,color:"#e2e8f0",fontWeight:800}}>📋 تقرير ميداني: عملية "{gs.ms?.name}"</div>
+                <div style={{fontSize:9,color:"#475569",marginTop:4}}>{gs.ag?.flag} {gs.ag?.name} ⚔️ {gs.en?.flag} {gs.en?.name} — 📍 {gs.ms?.tgtCity}</div>
+                <div style={{width:120,height:2,background:"linear-gradient(90deg,transparent,#7c3aed,transparent)",margin:"8px auto 0"}}/>
+              </div>
+
+              {/* Step-by-step narrative */}
+              {narr.stepNarratives.map((sn,i)=>(
+              <div key={i} style={{padding:"14px 0",borderBottom:"1px solid #1a274433",animation:`narrativeFade .4s ease ${i*.08}s both`}}>
+                {/* Step header with visual indicator */}
+                <div style={{display:"flex",alignItems:"flex-start",gap:10,marginBottom:6}}>
+                  <div style={{width:36,height:36,borderRadius:"50%",background:sn.ok?"linear-gradient(135deg,#065f46,#064e3b)":"linear-gradient(135deg,#7f1d1d,#6b1a1a)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,border:`2px solid ${sn.ok?"#22c55e":"#ef4444"}`,flexShrink:0,boxShadow:`0 0 12px ${sn.ok?"#22c55e33":"#ef444433"}`,animation:sn.ok?"successGlow 3s infinite":"failShake .5s ease"}}>
+                    {sn.ok?"✓":"✗"}
+                  </div>
+                  <div style={{flex:1}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:4}}>
+                      <div style={{fontSize:12,color:sn.ok?"#86efac":"#fca5a5",fontWeight:700}}>
+                        خطوة {sn.sid}: "{sn.ag}" → {sn.act}
+                      </div>
+                      <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                        <span style={{fontSize:8,padding:"2px 8px",background:sn.ok?"#065f46":"#7f1d1d",borderRadius:10,color:sn.ok?"#86efac":"#fca5a5",fontFamily:"'Orbitron'",fontWeight:700}}>{sn.sc}/100</span>
+                        {sn.ok && <span style={{fontSize:9,color:"#22c55e",fontWeight:700}}>+{sn.pts} نقطة</span>}
+                      </div>
+                    </div>
+                    <div style={{fontSize:9,color:"#64748b",marginTop:2}}>📍 {sn.loc}{sn.subLoc?` ← ${sn.subLoc}`:""}</div>
+                    {sn.obj&&<div style={{fontSize:9,color:"#c4b5fd",marginTop:1}}>🎯 {sn.obj}</div>}
+                  </div>
+                </div>
+                
+                {/* The narrative text */}
+                <div style={{marginRight:46,padding:"10px 14px",background:sn.ok?"#065f4608":"#7f1d1d08",borderRadius:8,borderRight:`3px solid ${sn.ok?"#22c55e44":"#ef444444"}`}}>
+                  <div style={{fontSize:10,color:"#c8d6e5",lineHeight:2.2,whiteSpace:"pre-wrap"}}>{sn.narrative}</div>
+                </div>
+                
+                {/* Detailed reasons/fails */}
+                {(sn.reasons?.length>0 || sn.fails?.length>0) && (
+                <div style={{marginRight:46,marginTop:6,padding:"6px 10px",background:"#0a0f1e",borderRadius:6}}>
+                  <div style={{fontSize:8,color:"#475569",fontWeight:700,marginBottom:3}}>📊 تحليل تفصيلي:</div>
+                  {sn.reasons?.map((x,j)=><div key={`r${j}`} style={{fontSize:9,color:"#86efac",padding:"2px 0"}}>✦ {x}</div>)}
+                  {sn.fails?.map((x,j)=><div key={`f${j}`} style={{fontSize:9,color:"#fca5a5",padding:"2px 0"}}>✗ {x}</div>)}
+                </div>
+                )}
+              </div>))}
+
+              {/* Surprise events */}
+              {narr.surpriseNarr.length>0 && (
+              <div style={{marginTop:16,padding:12,background:"linear-gradient(135deg,#78350f11,#7f1d1d11)",borderRadius:8,border:"1px solid #eab30833"}}>
+                <div style={{fontSize:11,color:"#eab308",fontWeight:700,marginBottom:8}}>🎲 أحداث القدر — ما لم يكن في الحسبان</div>
+                {narr.surpriseNarr.map((s,i)=><div key={i} style={{fontSize:10,color:"#e2e8f0",lineHeight:2,padding:"4px 0",borderBottom:"1px solid #1a274422"}}>{s}</div>)}
+              </div>
+              )}
+
+              {/* Grand finale narrative */}
+              <div style={{marginTop:20,padding:16,background:"linear-gradient(145deg,#0a0f1e,#0c1425)",borderRadius:10,border:`1px solid ${res.vc}33`,boxShadow:`0 0 20px ${res.vc}0a`}}>
+                <div style={{fontSize:10,color:"#e2e8f0",lineHeight:2.4,whiteSpace:"pre-wrap"}}>{narr.grandFinale}</div>
+              </div>
+              
+              {/* Final analysis box */}
+              <div style={{marginTop:16,padding:14,background:"#0a0f1e",borderRadius:8,border:`1px solid ${res.vc}33`}}>
+                <h4 style={{color:res.vc,fontSize:12,marginBottom:8}}>📊 الملخص التنفيذي</h4>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:10}}>
+                  <div style={{textAlign:"center",padding:8,background:"#080e1c",borderRadius:6}}>
+                    <div style={{fontSize:18,fontWeight:900,color:res.vc,fontFamily:"'Orbitron'"}}>{Math.round(res.ratio*100)}%</div>
+                    <div style={{fontSize:8,color:"#475569"}}>نسبة النجاح</div>
+                  </div>
+                  <div style={{textAlign:"center",padding:8,background:"#080e1c",borderRadius:6}}>
+                    <div style={{fontSize:18,fontWeight:900,color:"#0ea5e9",fontFamily:"'Orbitron'"}}>{res.ok}/{res.tot}</div>
+                    <div style={{fontSize:8,color:"#475569"}}>خطوات ناجحة</div>
+                  </div>
+                  <div style={{textAlign:"center",padding:8,background:"#080e1c",borderRadius:6}}>
+                    <div style={{fontSize:18,fontWeight:900,color:"#eab308",fontFamily:"'Orbitron'"}}>+{res.sc}</div>
+                    <div style={{fontSize:8,color:"#475569"}}>نقاط مكتسبة</div>
+                  </div>
+                </div>
+                <div style={{fontSize:10,color:"#94a3b8",lineHeight:2}}>
+                  {res.ratio>=.8?`تحليل: الخطة اعتمدت على قراءة ممتازة للإحاطة الاستخباراتية. التخصصات تطابقت مع المهام، المعدات كانت كاملة، والمواقع الدقيقة اختيرت بناءً على معلومات الأهداف. هذا هو معنى التخطيط الاستخباراتي الحقيقي.`:
+                   res.ratio>=.5?`تحليل: الخطة احتوت على نقاط قوة واضحة لكنها عانت من ثغرات. راجع الخطوات الفاشلة — غالباً السبب: تخصص غير مناسب، معدات ناقصة، أو موقع خاطئ. الإحاطة الاستخباراتية تحتوي كل الإجابات.`:
+                   `تحليل: الفشل كان نتيجة أخطاء أساسية في التخطيط. المطلوب: (1) اقرأ الإحاطة بعناية فائقة (2) طابق التخصصات مع الأفعال المطلوبة (3) اشترِ كل المعدات اللازمة (4) نفّذ في مسرح العملية الصحيح (5) حدد المواقع الدقيقة من المعلومات المتاحة.`}
+                </div>
+              </div>
+            </div>
+          </Pnl>
+          <div style={{textAlign:"center"}}><Btn c="#00f0ff" onClick={toHQ} st={{fontSize:12,padding:"9px 32px"}}>🏛️ العودة لمركز القيادة</Btn></div>
+        </div>);
+        })()}
+      </div>
+    </div>);
+  }
+  return null;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
